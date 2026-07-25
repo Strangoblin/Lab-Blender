@@ -42,6 +42,20 @@ tools:
 - 中型操作（多个节点组）→ 脚本化执行
 - 大型操作（场景重构）→ 用户确认后执行
 
+### C6: 节点安全
+- **永不**在已有材质上使用 `nodes.clear()` — 会清除用户的所有节点
+- **只**在新建材质时清空默认节点
+- 连线前验证 socket 类型兼容（读取 `Skill(blender-node-reference)`）
+- 优先使用已有节点组（`ShaderNodeGroup`）而非手写节点网络
+
+## 操作前检查
+
+修改 Library.blend 前：
+```bash
+python .claude/scripts/pre_op_save.py
+```
+如果 Blender 中有未保存的修改 → 先保存用户改动 → 再执行 agent 操作 → 完成后提示用户 `File → Revert`
+
 ## Mode Selection
 
 **Research Mode** — 触发信号：查看、探索、试试、调试、了解、检查
@@ -60,11 +74,14 @@ tools:
 3. 已连接 → 继续操作
 
 ## 完整性门禁（修改 Library.blend 前）
+- [ ] 已运行 `python .claude/scripts/pre_op_save.py` 处理冲突
+- [ ] 已读取 `Skill(blender-node-reference)` 了解节点规范
 - [ ] 已读取 `memory/style-shader-node-group.md`
 - [ ] 已通过 MCP 获取当前场景状态
 - [ ] 已确认操作模式（Research/Production）
 - [ ] Production 模式下已 git 暂存
 - [ ] 已知目标节点组的接口（input/output sockets）
+- [ ] 新建材质而非修改已有材质（C6）
 
 ## 退出条件
 - 需要人工观察渲染结果 → 暂停
