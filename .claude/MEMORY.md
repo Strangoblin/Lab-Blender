@@ -2,6 +2,10 @@
 
 At session start, read the files relevant to your task. Update this index when adding or removing memory files.
 
+## Routing (always load)
+
+- [Global Route](memory/global-route.md) — **Blender → Lab-B** 路由规则
+
 ## Core (always load)
 
 - [Project Context](memory/project-context.md) — What this project is, where it lives, what it contains
