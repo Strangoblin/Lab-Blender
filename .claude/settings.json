@@ -15,13 +15,5 @@
       "Skill(blender-*)",
       "Skill(memory-*)"
     ]
-  },
-  "hooks": {
-    "postToolUse": [
-      {
-        "matcher": "Bash(blender --background*)",
-        "command": "\"$CLAUDE_PROJECT_DIR/.claude/scripts/hooks/post-session.sh\" --quick"
-      }
-    ]
   }
 }
