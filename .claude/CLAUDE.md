@@ -93,9 +93,8 @@ Custom agent types are defined in `.claude/agents/`. Spawn them via `SendMessage
 
 | Agent | For |
 |-------|-----|
-| `blender-shader-agent` | Node group creation, modification, analysis |
-| `blender-scene-agent` | Scene inspection, object/material inventory |
-| `memory-review-agent` | Background review of conversations for memory capture |
+| `blender-agent` | Main Blender dev: node groups, scene ops, shader work (C1-C5 constitution) |
+| `maintainer-agent` | Memory review + system extension guidance (when/how to add modules) |
 
 ---
 
