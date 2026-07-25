@@ -11,7 +11,7 @@
       "Bash(cd \"c:/Programs/BlenderProjects/Lab-B\" && ls *)",
       "Bash(cd \"c:/Programs/BlenderProjects/Lab-B\" && find *)",
       "Bash(cd \"c:/Programs/BlenderProjects/Lab-B\" && mkdir *)",
-      "Bash(cd "c:\\Programs\\BlenderProjects\\Lab-B" && *)",
+      "Bash(cd \"c:/Programs/BlenderProjects/Lab-B\" && *)",
       "Skill(blender-*)",
       "Skill(memory-*)"
     ]
