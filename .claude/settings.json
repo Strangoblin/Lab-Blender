@@ -13,7 +13,11 @@
       "Bash(cd \"c:/Programs/BlenderProjects/Lab-B\" && mkdir *)",
       "Bash(cd \"c:/Programs/BlenderProjects/Lab-B\" && *)",
       "Skill(blender-*)",
-      "Skill(memory-*)"
+      "Skill(memory-*)",
+      "WebFetch(domain:github.com)",
+      "WebSearch",
+      "Bash(nc 127.0.0.1 9876)",
+      "Bash(nc -w 3 127.0.0.1 9876)"
     ]
   }
 }
