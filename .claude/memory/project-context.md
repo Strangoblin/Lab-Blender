@@ -3,14 +3,20 @@ name: project-context
 description: High-level identity and purpose of this Blender shader library project
 type: context
 tags: [blender, project-identity, root]
-last_updated: 2026-07-25
+last_updated: 2026-08-22
 source: initial-seed
 ---
 
 # Project Context: Lab-B
 
 ## Location
-`c:\Programs\BlenderProjects\Lab-B`
+`c:\Programs\Blender\Blender Project\Lab-B`
+
+## Git Remote
+- **GitHub**: `https://github.com/Strangoblin/Lab-B` (remote `origin`, default branch `main`)
+- Local branch `master` pushes to remote `main` (`git push origin master:main`)
+- History merged 2026-08-22: remote contributed `Data/` blend files (Toon/Ink experiments), `.mcp.json`, `.gitignore`; local contributed `.claude/` system + `Library.blend`
+- **Proxy**: git requires explicit proxy config to reach GitHub: `git config http.proxy http://127.0.0.1:7890` (matches Windows system proxy; direct connection times out)
 
 ## Primary Asset
 `Library.blend` — a Blender shader library file.

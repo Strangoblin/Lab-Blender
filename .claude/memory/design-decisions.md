@@ -3,11 +3,17 @@ name: design-decisions
 description: Chronological log of architectural and design decisions made in this project
 type: log
 tags: [decisions, changelog, architecture]
-last_updated: 2026-07-25
+last_updated: 2026-08-22
 source: initial-seed
 ---
 
 # Design Decisions Log
+
+## 2026-08-22 — GitHub Remote Integration
+- **Decision**: Merge `github.com/Strangoblin/Lab-B` (macOS-side work: `Data/` blend experiments, `.mcp.json`, `.gitignore`) into local repo via `git merge origin/main --allow-unrelated-histories`; local `master` pushes to remote `main`
+- **Rationale**: Two independent histories carried complementary content — remote held Data/ files, local held the full `.claude/` system and `Library.blend`; merging preserves both
+- **Conflict resolution**: `.claude/settings.json` — keep local Windows config as base, absorbed remote generic rules only (`WebSearch`, `WebFetch(domain:github.com)`, `Bash(nc 127.0.0.1 9876)`); dropped macOS-specific entries (`/Users/xiaokangji`, `brew`, `mdfind`)
+- **Note**: GitHub unreachable without proxy; git config `http(s).proxy = http://127.0.0.1:7890` required
 
 ## 2026-07-25 — CLI Bridge for Blender MCP
 - **Decision**: Use direct TCP socket (`localhost:9876`) null-byte-delimited protocol for Blender communication in scripts, rather than relying solely on the VS Code MCP extension
