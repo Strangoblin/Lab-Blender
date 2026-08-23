@@ -14,7 +14,7 @@ source: initial-seed
 
 ## Git Remote
 - **GitHub**: `https://github.com/Strangoblin/Lab-B` (remote `origin`, default branch `main`)
-- Local branch `master` pushes to remote `main` (`git push origin master:main`)
+- Local branch is also `main` (renamed from `master` 2026-08-24), tracking `origin/main` — plain `git push` / `git pull` work
 - History merged 2026-08-22: remote contributed `Data/` blend files (Toon/Ink experiments), `.mcp.json`, `.gitignore`; local contributed `.claude/` system + `Library.blend`
 - **Proxy**: git requires explicit proxy config to reach GitHub: `git config http.proxy http://127.0.0.1:7890` (matches Windows system proxy; direct connection times out)
 
