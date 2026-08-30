@@ -3,7 +3,7 @@ name: blender-mcp-connection
 description: How to connect to Blender via MCP for tool execution, including protocol details and troubleshooting
 type: configuration
 tags: [blender, mcp, connection, protocol, troubleshooting]
-last_updated: 2026-07-25
+last_updated: 2026-08-30
 source: initial-seed
 ---
 
@@ -59,3 +59,4 @@ For operations that need full Blender context outside the MCP addon.
 | Connection refused | Blender MCP addon not started; toggle it in preferences or restart Blender |
 | Multiple Blender instances | Only one can use port 9876; stop the other or change ports |
 | `blender-mcp.exe` not found | Reinstall via `pip install` from `projects.blender.org/lab/blender_mcp.git` |
+| `JSONDecodeError: Expecting ',' delimiter` | Manual JSON with escaped quotes breaks (e.g. `\"` inside single-quoted Python bytes). Build requests with `json.dumps({"type":"execute","code":code,"strict_json":True})` and append `\0` |
