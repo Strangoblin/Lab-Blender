@@ -1,0 +1,19 @@
+{
+  "schema": "pcgu-code-archive.v1",
+  "source_blend_sha256": "643b86cf4b4546badcced3bbaaae6259de3ecfa5142e41996d1d0156657cfce3",
+  "files": {
+    "addon.py": "39b2c669098c0f7fbc04e21bb78739f147020701e3d5b7118230b403ca259faf",
+    "build.py": "e4c03cae12ce5a31b41f534a11e6f52538b227cac3a4ac8f7b95d221ffb10705",
+    "curve_io.py": "ac468a6e6013cb9c49928c0dd219b1a9e039be25c377c3b27e3b49deef4a83c4",
+    "engine.py": "83a70ca53f916dce53b8ef722a14136f5c7e99ebecee81b6a1850bb8aa10a04d",
+    "extract_sources.py": "4f2370f444b0836e74d8c7fce2cc5b75eaf590497a50495159962e90604ef624",
+    "manifest.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "preview.py": "edc6ad471d57c950c193f6b9f6fbbc66a6f1d41304efb92b94a78121305d90a4",
+    "qa_helpers.py": "5deeec347821a88645c454eb8d7740f87f3e0627723b3b3972e0d551862d0b83",
+    "README.source.txt": "c5f7d07574d95073197b650ef0120ed7eb956e3e38103f15550d760a0c8fa997",
+    "read_delivery.py": "96894fc08bf03a80279e43d8b9790e3c2ea9784d324df5e9a415b8e9040b93bf",
+    "surface.py": "280193c20acb65f3d436793511177b79dde35bc1dca5c1f8972ef3e445158af2",
+    "validate.py": "ceba2c3e31bd6cd3b5abeda677fc97f115c7524079b563ec36b8a3ea82859dcf",
+    "__init__.py": "e9df53dcdf4b42589a1ead0ed9a86164dff549033bcc5114ef450ab2e9f2cd04"
+  }
+}

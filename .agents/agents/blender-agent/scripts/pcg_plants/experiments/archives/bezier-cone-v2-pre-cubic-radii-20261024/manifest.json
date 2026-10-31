@@ -1,0 +1,33 @@
+{
+  "schema": "pcg-plants.experiment-source-freeze.v1",
+  "date": "2026-10-24",
+  "delivery": "Data/261018-PCG-Plants/experiments/bezier-cone-v1/reports/delivery-v2.json",
+  "delivery_sha256": "8fc03f5d063fb75e3f953bdccb08d5e9501a86f689a2b5de2b0af77671610cb1",
+  "accepted_blend_sha256": "6f5c96a500b74962d2dda7506643f7a5301407be762fcc16cdf20f83fce85a75",
+  "files": [
+    {
+      "path": "build_bezier_cone.py",
+      "original": ".agents/agents/blender-agent/scripts/pcg_plants/experiments/build_bezier_cone.py",
+      "sha256": "3802faf8d4b6d7f970ac47599e7b56d6aa5aae28d149ce0d7be2c28b0261c7c6",
+      "bytes": 35695
+    },
+    {
+      "path": "preview_bezier_cone.py",
+      "original": ".agents/agents/blender-agent/scripts/pcg_plants/experiments/preview_bezier_cone.py",
+      "sha256": "ea551a23fffa3bc7f9d1a9482795613dffcd785f5e70b561330f16f331802a7a",
+      "bytes": 7324
+    },
+    {
+      "path": "validate_bezier_cone.py",
+      "original": ".agents/agents/blender-agent/scripts/pcg_plants/experiments/validate_bezier_cone.py",
+      "sha256": "d4d9a14b97d4aecc7b7646e42bf0c6f400991762cd39e8ec9d597d21dd919582",
+      "bytes": 27959
+    },
+    {
+      "path": "README.md",
+      "original": ".agents/agents/blender-agent/scripts/pcg_plants/experiments/README.md",
+      "sha256": "ef81feee1d3939aa6f36a3fc3e41d8537bbec5fdc1e5ae7a39c3854e46786543",
+      "bytes": 2425
+    }
+  ]
+}

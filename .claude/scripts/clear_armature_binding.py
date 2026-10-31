@@ -1,31 +1,18 @@
-"""Remove armature binding from selected objects: delete all Armature modifiers
-and clear all vertex groups (weights live on the mesh data, not the parent link).
+"""Compatibility entry; edit .agents/agents/blender-agent/scripts/clear_armature_binding.py instead."""
+if "__file__" not in globals():
+    raise RuntimeError("This legacy entry needs a filesystem path. Copy the canonical .agents/agents/blender-agent/scripts/clear_armature_binding.py body into Blender, or send this file through mcp_send.py.")
 
-Usage: paste into Blender Text Editor, or send via MCP execute.
-Outputs a `result` dict with removed counts.
-"""
+from pathlib import Path as _Path
+import runpy as _runpy
+import sys as _sys
 
-import bpy
+_shared = _Path(__file__).resolve().parents[2] / ".agents" / "agents" / "blender-agent" / "scripts"
+if str(_shared) not in _sys.path:
+    _sys.path.insert(0, str(_shared))
 
-removed_mods = 0
-removed_groups = 0
-
-for obj in list(bpy.context.selected_objects):
-    if obj.type not in {'MESH', 'CURVE', 'SURFACE', 'LATTICE'}:
-        continue
-
-    # 1. 删除所有 Armature 修改器
-    for mod in list(obj.modifiers):
-        if mod.type == 'ARMATURE':
-            obj.modifiers.remove(mod)
-            removed_mods += 1
-
-    # 2. 清空所有顶点组（连同其中的权重数据）
-    removed_groups += len(obj.vertex_groups)
-    obj.vertex_groups.clear()
-
-result = {
-    "status": "ok",
-    "removed_armature_modifiers": removed_mods,
-    "removed_vertex_groups": removed_groups,
-}
+if __name__ == "__main__":
+    _runpy.run_path(str(_shared / "clear_armature_binding.py"), run_name="__main__")
+else:
+    _exports = _runpy.run_path(str(_shared / "clear_armature_binding.py"), run_name=__name__)
+    globals().update({key: value for key, value in _exports.items()
+                      if key not in {"__name__", "__file__", "__package__", "__spec__", "__loader__", "__cached__"}})

@@ -1,1 +1,29 @@
-/.DS_Store
+.DS_Store
+__pycache__/
+*.py[cod]
+
+# Blender 自动备份/临时文件
+*.blend1
+*.blend2
+*.blend@
+
+# 本地临时工作区
+/.tmp/
+
+# ---------------------------------------------------------------------------
+# Data/ 存放大量本地开发资料。只版本化交付物：
+#   - 各项目主 .blend
+#   - README.md 文档
+# backups / candidates / reports / reviews / references / sources /
+# archives / previews / recovery / experiments / manifests / catalogs
+# 等开发资料一律留在本地，不进入 git。
+# ---------------------------------------------------------------------------
+/Data/**
+!/Data/*.blend
+!/Data/*/
+!/Data/*/README.md
+!/Data/*/*.blend
+!/Data/*/*/
+!/Data/*/*/README.md
+# 261018-PCG-Textures 的交付物位于各子项目目录下
+!/Data/261018-PCG-Textures/*/*.blend

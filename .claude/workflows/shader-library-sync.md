@@ -1,37 +1,10 @@
 ---
 name: shader-library-sync
 description: Sync shader node groups from external .blend into Library
-trigger: manual
 ---
 
-# Shader Library Sync
+# 旧路径兼容入口
 
-## Purpose
-Import shader node groups from an external source .blend file into Library.blend.
+共享正文已迁至 [shader-library-sync](../../.agents/agents/blender-agent/workflows/shader-library-sync.md)。
 
-## Pipeline
-
-1. **Discover** — Read source file's node groups:
-   ```bash
-   python .claude/scripts/read_scene.py --json <source.blend>
-   ```
-
-2. **Append** — Import selected node group:
-   ```bash
-   python .claude/scripts/append_node_group.py --source <source> --group <name> [--rename <new>]
-   ```
-
-3. **Verify** — Confirm group exists in Library.blend:
-   ```bash
-   python .claude/scripts/read_scene.py | grep "<group_name>"
-   ```
-
-4. **Document** — Update memory:
-   - `memory/blend-file-structure.md` — add new node group entry
-   - `memory/style-shader-node-group.md` — if related to Style family
-   - `memory/design-decisions.md` — log the import decision
-
-## Post-Conditions
-- New node group exists in Library.blend
-- Memory files updated
-- Git commit checkpoint created
+请读取规范文件并按其流程执行；本文件只保留旧路径兼容，不在此编辑或复制共享正文。

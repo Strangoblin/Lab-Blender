@@ -1,0 +1,6 @@
+{
+  "purpose": "Exact prior preview reader before optional pinned prototype columns. Not a runtime entry.",
+  "scripts": {
+    "preview_trunk_forms.py": "29e87f82c854007e7062400cdb4125d9d6bb890f1ea057877b20fdd6180ba725"
+  }
+}

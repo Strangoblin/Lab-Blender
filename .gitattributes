@@ -1,0 +1,4 @@
+*.sh text eol=lf
+# PCG receipts hash exact bytes, including historical mixed line endings.
+.agents/** -text whitespace=cr-at-eol
+Data/261006-PCG/** -text whitespace=cr-at-eol

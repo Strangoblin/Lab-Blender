@@ -1,0 +1,13 @@
+{
+  "schema": "pcg-plants.source-archive.v1",
+  "accepted_sha256": "ce65ec112a369f2d499a1424f4df0a65623834f47dd0cbb5b236ac187244fdce",
+  "source_receipt": "Data/261018-PCG-Plants/reports/module-refactor-v1/build-v1.json",
+  "scripts_sha256": {
+    "upgrade_growth_modules.py": "63919e1e5fc9917873ad6df4810b92404321010d1f56b1db8588733f0b279ecc",
+    "growth_modules.py": "693edacaa965b660c3942da5a591a1870b6a797aab4a4319aeabcfac408f2781",
+    "build_growth.py": "0d286caacb6c3426b7f2b0fcf806f32a72bcb5c1572323ea983c0de96fb97a79",
+    "growth_native_wood.py": "a459134a1d261da1bb924c7e447313302bff1638f1559eb5226e81453cb5ed4d",
+    "growth_native_foliage.py": "60fd3a2d1c76c3134e9b45004ad9a0f78e4b518a30b7f076baf9775255bbdc62",
+    "trunk_forms.py": "37cc908f6d4dc4600a377974097c4f0ac706d58f751fa620ce8738e3f7cb8bb9"
+  }
+}

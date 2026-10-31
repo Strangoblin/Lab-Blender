@@ -1,0 +1,18 @@
+{
+  "schema": "pcg-plants.archived-build-source.v1",
+  "candidate": "C:\\Programs\\Blender\\Blender Project\\Lab-B\\Data\\261018-PCG-Plants\\candidates\\trunk-forms-v1\\PCG-Trunk-Forms-v2.blend",
+  "candidate_sha256": "ab4e36d20736dbed45057108eb3276fda437014ff3c557b171a039d6cbbb3a09",
+  "build_receipt": "Data\\261018-PCG-Plants\\candidates\\trunk-forms-v1\\PCG-Trunk-Forms-v2.build.json",
+  "build_receipt_sha256": "342598bb463dbcc0cc6216ae5163adfc26d7d3a85082458193ee895633672286",
+  "scripts": {
+    "build_growth.py": "abb0a874c9226e1b0d7016451fa718ef56900c5b4f7412879f2fb5e318eaf5f4",
+    "growth_recipe.py": "4ec2c2a3001e2be79bcb4f45e92848c82d6e3a7f73f31bb4cac0364cdb644ed1",
+    "growth_native_wood.py": "eba2372da5deba734355740b3b72efbf93212affd019718324becdf14489aa0f",
+    "growth_native_foliage.py": "126ea1e44dc5e7fb0ca078db1b0c00c36c1bcffbf714c784001ee220a21266d7",
+    "reverse_native_wood.py": "038214f4e0acb188d02c5db682f2e1ee881a763870f02aa7b44a3c9600a70860",
+    "reverse_native_foliage.py": "0ed3251f03915e666239c11d3dbc7df85db2ce12eb9cec215f1d036891604e1c",
+    "build_reverse.py": "0731731b48d109f23a8d98b2397e33632cf33a93a089e89537b8a98b39740c05",
+    "trunk_forms.py": "00bdc6b3bb1ff8bba8cac1a8353c7f294f39d69e817ac945ec9ee616cbddaedc"
+  },
+  "note": "Exact bytes checked against v2 build receipt. build_growth.py recovered by reversing only the subsequent camera framing patch."
+}

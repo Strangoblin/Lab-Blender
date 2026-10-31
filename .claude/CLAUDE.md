@@ -1,114 +1,12 @@
-# Lab-B — Blender Shader Library Project
+# Lab-B — Claude 项目入口
 
-You are working on **Lab-B**, a Blender shader library project at `c:\Programs\BlenderProjects\Lab-B`. The primary asset is `Library.blend`, a curated collection of reusable shader node groups and materials, primarily focused on **stylized / NPR (non-photorealistic) rendering**.
+本目录是客户端适配层，共享正文唯一编辑位置为 `.agents/`。
 
----
+读取根 [AGENTS.md](../AGENTS.md) → [.agents/README.md](../.agents/README.md)，按任务加载共享角色、规则、技能和知识。
 
-## Closed Learning Loop Mandate
+- `agents/*.md` 与 `skills/<name>/SKILL.md` 提供角色/技能发现，正文指向 `.agents/`。
+- 旧 memory、CLI、平台、工作流、learnings 文档是兼容入口；`scripts/*.py` 转发规范实现。
+- `settings.json` 只保存 Claude 权限，本机路径和个人设置使用客户端本地覆盖。
+- 根 `.mcp.json` 注册 bridge，接入说明见 [agent-adapters.md](../.agents/interfaces/agent-adapters.md)。
 
-This project implements a **memory → agent → platform → skill → script → memory** closed learning loop, inspired by the Hermes Agent architecture. Every session should leave the project smarter than it found it.
-
-### Startup Protocol
-
-At the start of **every session**, read `MEMORY.md` to discover what's known about the project. Load relevant memory files from `.claude/memory/` based on the task at hand. This ensures accumulated knowledge compounds across sessions.
-
-### Shutdown Protocol
-
-At the end of significant work:
-1. Update relevant memory files with new discoveries
-2. Log design decisions in `memory/design-decisions.md`
-3. Use `Skill(memory-maintenance)` to audit the memory index
-
----
-
-## Blender MCP Platform
-
-### Connection Details
-| Item | Value |
-|------|-------|
-| Addon | `lab_blender_org/mcp` (Blender Foundation official) |
-| Port | `localhost:9876` |
-| Protocol | Null-byte-delimited JSON over TCP |
-| Request format | `{"type": "execute", "code": "...", "strict_json": true}\0` |
-| VS Code Bridge | `blender-mcp.exe` (installed in Blender 5.2 Python Scripts) |
-
-### How to Interact
-- **Direct TCP** (preferred for scripts): Send `{"type": "execute", "code": "<python>", "strict_json": true}\0` to `localhost:9876`
-- **Background mode**: `blender --background Library.blend --python-expr "..."` for ops that need full Blender context
-- **VS Code MCP**: Available when Blender is running with the addon active
-
-### Available via MCP
-
-The MCP addon accepts arbitrary Python code via `{"type": "execute", "code": "..."}`. Code runs in Blender's Python environment with full access to `bpy`. Use `result = {"key": value}` to return data.
-
----
-
-## Blender Python Coding Standards
-
-```python
-# DO: Use bpy.data for traversal (fast, declarative)
-for mat in bpy.data.materials:
-    print(mat.name)
-
-# DO: Return structured dicts via MCP
-result = {"status": "ok", "objects": [o.name for o in bpy.data.objects]}
-
-# DO: Clone before modifying established node groups
-clone = bpy.data.node_groups["Style Normal Binary"].copy()
-
-# AVOID: Operators when bpy.data suffices
-# bpy.ops.object.select_all(action='SELECT')  # slow, stateful
-
-# PREFER: Direct data manipulation
-obj = bpy.data.objects["Cube"]
-obj.location = (1.0, 0.0, 0.0)
-```
-
----
-
-## Memory & Skill Philosophy
-
-### Memory Files (`.claude/memory/`)
-- Store **declarative facts** — what exists, what was decided, how things work
-- Each file has YAML frontmatter: `name`, `description`, `type`, `tags`, `last_updated`, `source`
-- Update `last_updated` when modifying; add new files to `MEMORY.md` index
-
-### Skills (`.claude/skills/`)
-- Store **procedural knowledge** — reusable workflows and recipes
-- Invoke via `Skill(skill-name)` or `/skill-name`
-- Skills should be self-contained: state their purpose, prerequisites, and procedure
-
-### When to Write Memory
-- New node group or material discovered in a .blend file
-- MCP connection details change
-- Design decision made (log it)
-- User preference expressed
-- Troubleshooting solution found
-
----
-
-## Project Agents
-
-Custom agent types are defined in `.claude/agents/`. Spawn them via `SendMessage` for specialized work:
-
-| Agent | For |
-|-------|-----|
-| `blender-agent` | Main Blender dev: node groups, scene ops, shader work (C1-C5 constitution) |
-| `maintainer-agent` | Memory review + system extension guidance (when/how to add modules) |
-
----
-
-## Key Reference Files
-
-- `D:\Blender\Training\26-1-23StylizedShader.blend` — Source of stylized shader node groups (Zelda model)
-- `Library.blend` — The shader library being built
-- Blender MCP addon source: `%APPDATA%/Blender Foundation/Blender/5.2/extensions/lab_blender_org/mcp/`
-
----
-
-## Model Notes
-
-This project uses DeepSeek as the LLM backend. Be mindful of:
-- Tool use patterns may differ from Claude-native behavior
-- Context window management: prefer targeted memory loading over loading everything
-- Use agents (`SendMessage`) to keep main context lean for complex multi-step work
+没有原生 skill 或子 agent 功能时直接读取共享文件。结束时维护对应角色记忆，不隐式暂存或提交。

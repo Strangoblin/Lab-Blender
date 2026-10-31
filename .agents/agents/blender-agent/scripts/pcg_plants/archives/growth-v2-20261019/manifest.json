@@ -1,0 +1,15 @@
+{
+  "purpose": "Frozen source identity for accepted PCG-Growth-v2 before trunk-form development; archival evidence, not active runtime modules.",
+  "candidate_sha256": "07f9608d89028d927d0f43428ec1a693f814ed3ae26c2f10c9ad76ba58933791",
+  "files": {
+    "build_growth.py": "cec3d1723d09468396d75ee5ef04d0eb3507242b5c4ee87ae8b22c5bc4fb546b",
+    "build_reverse.py": "0731731b48d109f23a8d98b2397e33632cf33a93a089e89537b8a98b39740c05",
+    "growth_native_foliage.py": "126ea1e44dc5e7fb0ca078db1b0c00c36c1bcffbf714c784001ee220a21266d7",
+    "growth_native_wood.py": "de51e8431004963738a285570a0199b447ba75ddd7df34e90910069e829cf6d0",
+    "growth_recipe.py": "4ec2c2a3001e2be79bcb4f45e92848c82d6e3a7f73f31bb4cac0364cdb644ed1",
+    "preview_growth.py": "99cef99221981bd1c204726bbc30f0928ae2888605b93837eb68ae305ebdd5ca",
+    "reverse_native_foliage.py": "0ed3251f03915e666239c11d3dbc7df85db2ce12eb9cec215f1d036891604e1c",
+    "reverse_native_wood.py": "038214f4e0acb188d02c5db682f2e1ee881a763870f02aa7b44a3c9600a70860",
+    "validate_growth.py": "6ca367e192551e96232c31c6b522a6e4012ca57dfbf97dda073b1216a97c0e46"
+  }
+}

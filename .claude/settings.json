@@ -1,17 +1,11 @@
 {
   "permissions": {
     "allow": [
-      "Bash(\"C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe\" --background *)",
-      "Bash(\"C:\\Program Files\\Blender Foundation\\Blender 5.2\\5.2\\python\\bin\\python.exe\" *)",
-      "Bash(\"C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe\" *)",
+      "Bash(blender *)",
+      "Bash(python .agents/agents/blender-agent/scripts/*)",
+      "Bash(python .agents/tests/*)",
       "Bash(python .claude/scripts/*)",
-      "Bash(netstat -ano | grep 9876)",
       "Bash(Get-Process blender*)",
-      "Bash(cd \"c:/Programs/BlenderProjects/Lab-B\" && git *)",
-      "Bash(cd \"c:/Programs/BlenderProjects/Lab-B\" && ls *)",
-      "Bash(cd \"c:/Programs/BlenderProjects/Lab-B\" && find *)",
-      "Bash(cd \"c:/Programs/BlenderProjects/Lab-B\" && mkdir *)",
-      "Bash(cd \"c:/Programs/BlenderProjects/Lab-B\" && *)",
       "Skill(blender-*)",
       "Skill(memory-*)",
       "WebFetch(domain:github.com)",

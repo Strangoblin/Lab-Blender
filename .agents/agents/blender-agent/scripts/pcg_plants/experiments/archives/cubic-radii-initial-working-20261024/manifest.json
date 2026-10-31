@@ -1,0 +1,13 @@
+{
+  "schema": "pcg-plants.working-builder-archive.v1",
+  "builder": "build_bezier_cone.py",
+  "sha256": "1b18408c94855c66338afb9b761b55823714329194d6f5f86f98cf2a651fb5db",
+  "receipt": "Data/261018-PCG-Plants/experiments/bezier-cone-v1/reports/cubic-radii-v3/build-working.json",
+  "staged_blend_sha256": "8a7c144b34845d868011c70728e9f08d2319265df18087f9c81d0b18672f830a",
+  "note": "Initial working candidate source before cosmetic three-controls label correction.",
+  "preview": {
+    "path": "preview_bezier_cone.py",
+    "sha256": "c345f5fda876b96189a739e54cd0229313dc9359b2d65432772c4c34a0ba9375",
+    "receipt": "Data/261018-PCG-Plants/experiments/bezier-cone-v1/previews/cubic-radii-v3/receipt.json"
+  }
+}

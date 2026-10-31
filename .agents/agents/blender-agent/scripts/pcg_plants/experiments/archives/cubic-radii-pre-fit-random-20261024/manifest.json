@@ -1,0 +1,12 @@
+{
+  "schema": "pcg-plants.experiment-code-freeze.v1",
+  "source_sha256": "6446eb5ec2648b73687f3376633bf3e060d8c47aa4df31a758828965a10c9704",
+  "files": {
+    "build_bezier_cone.py": "e0798ab79e05726cec3f8f17ce5e485b2ad33f95582144b6407a0d90ceda0c23",
+    "finalize_cubic_labels.py": "b51ba9acffb77ca0363c4d86794475f94ada85e05f9897f84554d2bfb9421c3e",
+    "preview_bezier_cone.py": "c386c4588f940c4a3416daa6f840f606dd1a9f319fa5cbd2e039c274ff20a103",
+    "validate_bezier_cone.py": "1a10366b472d92ab7ac9510655e37c18f1f2d7aa1e226ebb5b5b70b30018c6a3",
+    "__init__.py": "872d7efcf8d2e0c64b40274c08c4ec5848c408d91190f742e25a1cf4cbf1b564",
+    "README.md": "4eda06327c8ae9ec5898f4868f736b661a2f12d0632839fcd476ff557a03e42c"
+  }
+}

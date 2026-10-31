@@ -1,0 +1,16 @@
+{
+  "schema": "pcg-plants.pre-module-source.v1",
+  "accepted_candidate": "Data/261018-PCG-Plants/candidates/trunk-forms-v1/PCG-Trunk-Forms-v3.blend",
+  "accepted_sha256": "1c200729f815766820f5e77ccd77227ead560290223cd827553a2b84fdef8043",
+  "scripts": {
+    "build_growth.py": "8e7401a93089c260762f7c8e372f9ee139c9abba079f247f6988d01550d6899c",
+    "growth_native_wood.py": "eba2372da5deba734355740b3b72efbf93212affd019718324becdf14489aa0f",
+    "growth_native_foliage.py": "126ea1e44dc5e7fb0ca078db1b0c00c36c1bcffbf714c784001ee220a21266d7",
+    "trunk_forms.py": "e3310745ac0fbff6fae01e01e9a2412ee236ec5cb6d284b2bbd036eba95be466",
+    "growth_recipe.py": "4ec2c2a3001e2be79bcb4f45e92848c82d6e3a7f73f31bb4cac0364cdb644ed1",
+    "reverse_native_wood.py": "038214f4e0acb188d02c5db682f2e1ee881a763870f02aa7b44a3c9600a70860",
+    "reverse_native_foliage.py": "0ed3251f03915e666239c11d3dbc7df85db2ce12eb9cec215f1d036891604e1c",
+    "build_reverse.py": "0731731b48d109f23a8d98b2397e33632cf33a93a089e89537b8a98b39740c05",
+    "migrate_trunk_lab_cameras.py": "1c2867b27bac249d3f86f25ef6fecd2c42549fc47b225d2214f8346fd3dfdf24"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "source": "Data/261018-PCG-Plants/experiments/handdrawn-curves-v1/sources/accepted-handdrawn-before-world-levels.blend",
+  "source_sha256": "708838afe107c10b7b704ed09a1d8aee5da63ed8bfc05c0d2d766561ea248066",
+  "safety": "pre_op_save succeeded; no Blender editor running",
+  "files": {
+    ".agents/agents/blender-agent/scripts/pcg_plants/experiments/handdrawn_curves/build.py": "6c5fb25d56b7d087dbd05fcd82c70f68622a804f3cac9b2ccdaa3d20975bc4b7",
+    ".agents/agents/blender-agent/scripts/pcg_plants/experiments/handdrawn_curves/nodes.py": "8ed76f1048632cc3683580d0bbabdf2231b2f18c4a208c82fb5917a785d3c3c6",
+    ".agents/agents/blender-agent/scripts/pcg_plants/experiments/handdrawn_curves/preview.py": "7a89e3201fa35de3196e1b31bec7483aa0d0a8e4d25eeb24204953e06b2edf73",
+    ".agents/agents/blender-agent/scripts/pcg_plants/experiments/handdrawn_curves/README.md": "506260ab39853842ed91ea6b46a3786748999f80255da4263d4ee18022003337",
+    ".agents/agents/blender-agent/scripts/pcg_plants/experiments/handdrawn_curves/validate.py": "6fe5e00403a83e5b77c503b4135d87d124da77a452a63ceef749da5f4aea3f43",
+    ".agents/agents/blender-agent/scripts/pcg_plants/experiments/handdrawn_curves/validate_world.py": "4761b6d659bdb3e92051ed552c55d317d68636e65d6bf3d50bc484df081d4310",
+    ".agents/agents/blender-agent/scripts/pcg_plants/experiments/handdrawn_curves/__init__.py": "510bc8d43436001240f9bc54affb7d36595544aba98899e9591d003682c21c33"
+  },
+  "git_status": "Existing modified AGENTS/rules/memory/knowledge and untracked PCG data preserved; no git mutation"
+}

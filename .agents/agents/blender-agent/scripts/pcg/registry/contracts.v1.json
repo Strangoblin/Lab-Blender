@@ -1,0 +1,927 @@
+{
+  "schema": "lab-b.pcg.module-contracts",
+  "schema_version": 1,
+  "status": "Contract definition and isolated prototype profile; not installed in production recipes.",
+  "validation_policy": "The isolated report proves only named prototype cases; full stages below remain planned until recipe pilots certify them.",
+  "runtime": "Native Geometry Nodes sockets and versioned named attributes. JSON and Python dataclasses are build/QA configuration only.",
+  "namespace": "pcg_core_",
+  "versions": {
+    "schema": 1,
+    "rule": "recipe-registered INT",
+    "assets": "asset-registry INT"
+  },
+  "public_outputs": [
+    {
+      "name": "Geometry",
+      "socket_type": "NodeSocketGeometry"
+    },
+    {
+      "name": "Shell",
+      "socket_type": "NodeSocketGeometry"
+    },
+    {
+      "name": "Details",
+      "socket_type": "NodeSocketGeometry"
+    },
+    {
+      "name": "Body Shell",
+      "socket_type": "NodeSocketGeometry"
+    },
+    {
+      "name": "Essential Structure",
+      "socket_type": "NodeSocketGeometry"
+    },
+    {
+      "name": "Surface",
+      "socket_type": "NodeSocketGeometry"
+    },
+    {
+      "name": "Hosts",
+      "socket_type": "NodeSocketGeometry"
+    },
+    {
+      "name": "Resolved State",
+      "socket_type": "NodeSocketGeometry"
+    }
+  ],
+  "parameter_sockets": [
+    {
+      "name": "Width",
+      "socket_type": "NodeSocketFloat",
+      "force_non_field": true,
+      "meaning": "source main domain; retain clamp and post-core rules"
+    },
+    {
+      "name": "Depth",
+      "socket_type": "NodeSocketFloat",
+      "force_non_field": true,
+      "meaning": "source main domain; retain clamp and post-core rules"
+    },
+    {
+      "name": "Floors",
+      "socket_type": "NodeSocketInt",
+      "force_non_field": true,
+      "meaning": "preserve accepted source meaning"
+    },
+    {
+      "name": "Floor Height",
+      "socket_type": "NodeSocketFloat",
+      "force_non_field": true,
+      "meaning": "preserve accepted source meaning"
+    },
+    {
+      "name": "Roof Height",
+      "socket_type": "NodeSocketFloat",
+      "force_non_field": true,
+      "meaning": "preserve accepted source meaning"
+    },
+    {
+      "name": "Units",
+      "socket_type": "NodeSocketInt",
+      "force_non_field": true,
+      "meaning": "preserve accepted source meaning"
+    },
+    {
+      "name": "Surface Seed",
+      "socket_type": "NodeSocketInt",
+      "force_non_field": true,
+      "meaning": "preserve accepted source meaning"
+    },
+    {
+      "name": "Structure Seed",
+      "socket_type": "NodeSocketInt",
+      "force_non_field": true,
+      "meaning": "preserve accepted source meaning"
+    }
+  ],
+  "field_rules": {
+    "building_scalar_inputs": "constant; force_non_field=true; explicitly constant semantic random ID",
+    "descriptors": "one element per semantic entity; POINT unless schema explicitly says FACE",
+    "state_sampling": "Sample Index with source Resolved State, data_type matching attribute, domain POINT, index=0. Named Attribute field is evaluated on source geometry; never read state implicitly on Hosts or Body.",
+    "inheritance": "Capture or Store at declared source domain before instancing. Verify values after Realize and after Join; no implicit FACE/POINT averaging for integer identity.",
+    "position": "Built-in Position is authoritative for final installation; old stored position is compatibility evidence.",
+    "index": "Only temporary in a declared local domain. Final assembled Index is never a semantic address."
+  },
+  "descriptors": {
+    "hosts.v1": {
+      "geometry": "mesh vertices or point cloud; one point per host; no edges/faces required",
+      "domain": "POINT",
+      "required_attributes": [
+        {
+          "name": "pcg_core_schema_version",
+          "data_type": "INT",
+          "domain": "POINT",
+          "constant": 1
+        },
+        {
+          "name": "pcg_core_recipe_id",
+          "data_type": "INT",
+          "domain": "POINT",
+          "minimum": 0,
+          "unknown_value": -1
+        },
+        {
+          "name": "pcg_core_wing",
+          "data_type": "INT",
+          "domain": "POINT",
+          "minimum": 0,
+          "unknown_value": -1
+        },
+        {
+          "name": "pcg_core_facade",
+          "data_type": "INT",
+          "domain": "POINT",
+          "minimum": 0,
+          "unknown_value": -1
+        },
+        {
+          "name": "pcg_core_unit",
+          "data_type": "INT",
+          "domain": "POINT",
+          "minimum": 0,
+          "unknown_value": -1
+        },
+        {
+          "name": "pcg_core_floor",
+          "data_type": "INT",
+          "domain": "POINT",
+          "minimum": 0,
+          "unknown_value": -1
+        },
+        {
+          "name": "pcg_core_semantic_slot",
+          "data_type": "INT",
+          "domain": "POINT",
+          "minimum": 0,
+          "unknown_value": -1
+        },
+        {
+          "name": "pcg_core_role",
+          "data_type": "INT",
+          "domain": "POINT",
+          "minimum": 0,
+          "unknown_value": -1
+        },
+        {
+          "name": "pcg_core_address_valid",
+          "data_type": "BOOLEAN",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_rotation",
+          "data_type": "FLOAT_VECTOR",
+          "domain": "POINT",
+          "units": "radians"
+        },
+        {
+          "name": "pcg_core_nominal_size",
+          "data_type": "FLOAT_VECTOR",
+          "domain": "POINT",
+          "units": "metres"
+        }
+      ],
+      "position": "built-in Position in building coordinates",
+      "additional_attributes": [
+        {
+          "name": "pcg_core_support_slot",
+          "data_type": "INT",
+          "domain": "POINT",
+          "no_reference": -1
+        },
+        {
+          "name": "pcg_core_opening_slot",
+          "data_type": "INT",
+          "domain": "POINT",
+          "no_reference": -1
+        },
+        {
+          "name": "pcg_core_roof_slot",
+          "data_type": "INT",
+          "domain": "POINT",
+          "no_reference": -1
+        },
+        {
+          "name": "pcg_core_clearance",
+          "data_type": "FLOAT_VECTOR",
+          "domain": "POINT",
+          "units": "metres",
+          "meaning": "local minimum clearance along three local axes"
+        },
+        {
+          "name": "pcg_core_family_id",
+          "data_type": "INT",
+          "domain": "POINT",
+          "meaning": "registered compatible family, recipe scoped; -1 is explicitly no surface family (nondecoratable), never a missing-field default",
+          "minimum": -1,
+          "no_family": -1
+        }
+      ],
+      "address_fields": [
+        "pcg_core_recipe_id",
+        "pcg_core_wing",
+        "pcg_core_facade",
+        "pcg_core_unit",
+        "pcg_core_floor",
+        "pcg_core_semantic_slot",
+        "pcg_core_role"
+      ],
+      "address_policy": "All seven INT values >=0 and tuple unique. Unknown=-1 => address_valid=false and cannot install components. Known 0 must be supplied by source/layout, never substituted for missing data.",
+      "references": "support/opening/roof IDs refer to separately declared layout descriptor domains; -1 means not applicable, not unknown. Missing legacy references require explicit layout enrichment before full host capabilities are certified. family_id=-1 explicitly declares no surface family; a Surface installer must reject/skip it. Missing family information is still unknown and requires enrichment.",
+      "identity_encoding": "No scalar hash required in v1. Any later scalar random ID encoding requires bounded ranges and collision tests.",
+      "roles": {
+        "diagnostic": 0,
+        "window": 1,
+        "entrance": 2,
+        "balcony_door": 3,
+        "balcony_rail": 4,
+        "attic_window": 5,
+        "roof_service": 6,
+        "trim": 7,
+        "mechanical": 8,
+        "stair_domain": 9,
+        "terrace_attachment": 10
+      }
+    },
+    "state.v1": {
+      "geometry": "exactly one point at building origin; preserved when invalid",
+      "domain": "POINT",
+      "required_attributes": [
+        {
+          "name": "pcg_core_schema_version",
+          "data_type": "INT",
+          "domain": "POINT",
+          "constant": 1
+        },
+        {
+          "name": "pcg_core_rule_version",
+          "data_type": "INT",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_assets_version",
+          "data_type": "INT",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_recipe_id",
+          "data_type": "INT",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_structure_state",
+          "data_type": "INT",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_valid",
+          "data_type": "BOOLEAN",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_error_code",
+          "data_type": "INT",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_fallback",
+          "data_type": "INT",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_requested_width",
+          "data_type": "FLOAT",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_effective_width",
+          "data_type": "FLOAT",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_requested_depth",
+          "data_type": "FLOAT",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_effective_depth",
+          "data_type": "FLOAT",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_requested_floors",
+          "data_type": "INT",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_effective_floors",
+          "data_type": "INT",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_requested_floor_height",
+          "data_type": "FLOAT",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_effective_floor_height",
+          "data_type": "FLOAT",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_requested_roof_height",
+          "data_type": "FLOAT",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_effective_roof_height",
+          "data_type": "FLOAT",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_requested_units",
+          "data_type": "INT",
+          "domain": "POINT"
+        },
+        {
+          "name": "pcg_core_effective_units",
+          "data_type": "INT",
+          "domain": "POINT"
+        }
+      ],
+      "fallback_codes": {
+        "0": "none",
+        "1": "parameter clamp",
+        "2": "legal state fallback"
+      },
+      "error_code_scope": "recipe-specific registered table; 0 means no error; retain source error information separately",
+      "validity": "valid=false emits empty building outputs; State remains available for diagnostics",
+      "requested_values": "typed RNA values actually received, including float32 conversion",
+      "effective_values": "published final recipe values after original core and recipe clamps; no recomputed generic clamps"
+    },
+    "layout.planned": {
+      "status": "planned; no recipe extraction in step2",
+      "geometry_outputs": [
+        "Facade Cells",
+        "Opening Slots",
+        "Roof Domain",
+        "Support Slots",
+        "Reservations"
+      ],
+      "domains": {
+        "Facade Cells": "POINT",
+        "Opening Slots": "POINT",
+        "Roof Domain": "FACE",
+        "Support Slots": "POINT",
+        "Reservations": "POINT"
+      },
+      "requirements": [
+        "same immutable layout feeds Body, Essential and Hosts",
+        "actual openings and closed recesses; do not overlay an open skin on intact wall",
+        "stable address components stored before repeats",
+        "roof/support/reservation references are explicit",
+        "slot transforms, dimensions, flags and family capabilities are registered per recipe"
+      ]
+    }
+  },
+  "stages": [
+    {
+      "id": "resolve",
+      "status": "planned full recipe resolver; state transport prototype only",
+      "inputs": [
+        "public classification",
+        "basic parameters",
+        "Surface Seed",
+        "Structure Seed",
+        "registered rules/capacity"
+      ],
+      "outputs": [
+        "effective constant scalars",
+        "legal Structure State",
+        "Resolved State"
+      ],
+      "responsibility": "Preserve original clamps, candidate order, weights, source salts and requested/effective distinction. No geometry or asset selection."
+    },
+    {
+      "id": "layout",
+      "status": "planned",
+      "inputs": [
+        "effective constant scalars",
+        "Structure State"
+      ],
+      "outputs": [
+        "Facade Cells",
+        "Opening Slots",
+        "Roof Domain",
+        "Support Slots",
+        "Reservations"
+      ],
+      "responsibility": "Describe wings, actual openings, roofs, circulation, connections/support and preserved empty space; no surface decoration draw."
+    },
+    {
+      "id": "boundary",
+      "status": "planned; isolated closed unit-cube primitive only (no wall-loop capping)",
+      "inputs": [
+        "Facade Cells",
+        "Opening Slots",
+        "Roof Domain",
+        "explicit Cap Material"
+      ],
+      "outputs": [
+        "Body Shell",
+        "Boundary Diagnostics"
+      ],
+      "responsibility": "Close the exposed Body; handle shared/hidden walls and seams here; a global final weld/Boolean is forbidden."
+    },
+    {
+      "id": "essential",
+      "status": "planned",
+      "inputs": [
+        "layout descriptors",
+        "effective scalars"
+      ],
+      "outputs": [
+        "Essential Structure",
+        "supplemental Hosts"
+      ],
+      "responsibility": "Necessary decks, roofs, stairs and guards/support. Never condition necessary structure on optional surface switches."
+    },
+    {
+      "id": "hosts",
+      "status": "point transport/address prototype",
+      "inputs": [
+        "layout descriptors",
+        "supplemental Hosts"
+      ],
+      "outputs": [
+        "Hosts"
+      ],
+      "responsibility": "Publish native POINT host attributes; validate explicit roles, clearances and compatible families; incomplete legacy addresses are rejected or marked unknown."
+    },
+    {
+      "id": "surface",
+      "status": "planned compatible selection; installation transport prototype only",
+      "inputs": [
+        "Hosts",
+        "Surface Seed",
+        "explicit component families"
+      ],
+      "outputs": [
+        "Required Surface",
+        "Optional Surface"
+      ],
+      "responsibility": "Select only from registered compatible families on actual known hosts. Required closure/frames are retained when optional decoration is disabled."
+    },
+    {
+      "id": "material",
+      "status": "explicit Material socket propagation prototype",
+      "inputs": [
+        "Body Shell",
+        "Essential Structure",
+        "Required Surface",
+        "Optional Surface",
+        "explicit role Material sockets including Cap Material"
+      ],
+      "outputs": [
+        "same four material-assigned geometry streams"
+      ],
+      "responsibility": "No ObjectInfo scan, inferred slot index, global palette mutation or hidden asset lookup. Preserve material roles and source ordering during pilot."
+    },
+    {
+      "id": "assembly",
+      "status": "eight-output membership prototype",
+      "inputs": [
+        "Body Shell",
+        "Essential Structure",
+        "Required Surface",
+        "Optional Surface",
+        "Hosts",
+        "Resolved State"
+      ],
+      "outputs": [
+        "Geometry",
+        "Shell",
+        "Details",
+        "Body Shell",
+        "Essential Structure",
+        "Surface",
+        "Hosts",
+        "Resolved State"
+      ],
+      "responsibility": "Join with legacy output membership/order preserved; no repairs, new state draws or address replacement."
+    }
+  ],
+  "assembly_membership": {
+    "Geometry": [
+      "Body Shell",
+      "Details"
+    ],
+    "Shell": [
+      "Body Shell"
+    ],
+    "Details": [
+      "Essential Structure",
+      "Surface"
+    ],
+    "Body Shell": [
+      "Body Shell"
+    ],
+    "Essential Structure": [
+      "Essential Structure"
+    ],
+    "Surface": [
+      "Required Surface",
+      "Optional Surface"
+    ],
+    "Hosts": [
+      "Hosts"
+    ],
+    "Resolved State": [
+      "Resolved State"
+    ]
+  },
+  "material": {
+    "explicit_socket_type": "NodeSocketMaterial",
+    "cap_material_required": true,
+    "legacy_roles_in_order": [
+      "wall",
+      "roof",
+      "trim",
+      "wood",
+      "metal",
+      "glass",
+      "door",
+      "base",
+      "secondarywall"
+    ],
+    "compatibility": "Role names are semantic. Legacy slot/material identity remains exact during pilots; a material transport prototype does not certify all palette behavior."
+  },
+  "surface_semantics": {
+    "required": "needed to retain accepted exterior/opening expression and closure; cannot disappear under optional detail switches",
+    "optional": "removable decoration only",
+    "migration": "First extraction preserves current output membership exactly. Required/optional reclassification is a separate declared change."
+  },
+  "legacy_adapters": {
+    "recipe_scopes": [
+      {
+        "recipe_id": 0,
+        "key": "batch1_victorianterrace",
+        "batch": 1,
+        "source_id": 0,
+        "host_schema": "pcg",
+        "role_map": {
+          "1": 1,
+          "2": 2,
+          "3": 3,
+          "4": 4,
+          "5": 5,
+          "6": 6,
+          "7": 7,
+          "8": 8
+        },
+        "scope": "Only this recipe; codes are not compared across legacy schemas.",
+        "evidence": "registry/recipes.v1.json#/recipes/0/host_contract"
+      },
+      {
+        "recipe_id": 1,
+        "key": "batch1_cotswoldcottage",
+        "batch": 1,
+        "source_id": 1,
+        "host_schema": "pcg",
+        "role_map": {
+          "1": 1,
+          "2": 2,
+          "3": 3,
+          "4": 4,
+          "5": 5,
+          "6": 6,
+          "7": 7,
+          "8": 8
+        },
+        "scope": "Only this recipe; codes are not compared across legacy schemas.",
+        "evidence": "registry/recipes.v1.json#/recipes/1/host_contract"
+      },
+      {
+        "recipe_id": 2,
+        "key": "br_semi_detached",
+        "batch": 2,
+        "source_id": 3,
+        "host_schema": "pcg2",
+        "role_map": {
+          "0": 0,
+          "1": 1,
+          "2": 2
+        },
+        "scope": "Only this recipe; codes are not compared across legacy schemas.",
+        "evidence": "registry/recipes.v1.json#/recipes/2/host_contract"
+      },
+      {
+        "recipe_id": 3,
+        "key": "batch1_kyotomachiya",
+        "batch": 1,
+        "source_id": 2,
+        "host_schema": "pcg",
+        "role_map": {
+          "1": 1,
+          "2": 2,
+          "3": 3,
+          "4": 4,
+          "5": 5,
+          "6": 6,
+          "7": 7,
+          "8": 8
+        },
+        "scope": "Only this recipe; codes are not compared across legacy schemas.",
+        "evidence": "registry/recipes.v1.json#/recipes/3/host_contract"
+      },
+      {
+        "recipe_id": 4,
+        "key": "batch1_japanesesuburban",
+        "batch": 1,
+        "source_id": 3,
+        "host_schema": "pcg",
+        "role_map": {
+          "1": 1,
+          "2": 2,
+          "3": 3,
+          "4": 4,
+          "5": 5,
+          "6": 6,
+          "7": 7,
+          "8": 8
+        },
+        "scope": "Only this recipe; codes are not compared across legacy schemas.",
+        "evidence": "registry/recipes.v1.json#/recipes/4/host_contract"
+      },
+      {
+        "recipe_id": 5,
+        "key": "ea_jp_l_court_house",
+        "batch": 2,
+        "source_id": 0,
+        "host_schema": "pcg2",
+        "role_map": {
+          "0": 0,
+          "1": 1,
+          "2": 2
+        },
+        "scope": "Only this recipe; codes are not compared across legacy schemas.",
+        "evidence": "registry/recipes.v1.json#/recipes/5/host_contract"
+      },
+      {
+        "recipe_id": 6,
+        "key": "br_courtyard_apartment",
+        "batch": 2,
+        "source_id": 1,
+        "host_schema": "pcg2",
+        "role_map": {
+          "0": 0,
+          "1": 1,
+          "2": 2,
+          "3": 6
+        },
+        "scope": "Only this recipe; codes are not compared across legacy schemas.",
+        "evidence": "registry/recipes.v1.json#/recipes/6/host_contract"
+      },
+      {
+        "recipe_id": 7,
+        "key": "ea_jp_dogleg_apartment",
+        "batch": 2,
+        "source_id": 4,
+        "host_schema": "pcg2",
+        "role_map": {
+          "0": 0,
+          "1": 1,
+          "2": 2,
+          "3": 6,
+          "4": 9
+        },
+        "scope": "Only this recipe; codes are not compared across legacy schemas.",
+        "evidence": "registry/recipes.v1.json#/recipes/7/host_contract"
+      },
+      {
+        "recipe_id": 8,
+        "key": "batch1_concreteslab",
+        "batch": 1,
+        "source_id": 4,
+        "host_schema": "pcg",
+        "role_map": {
+          "1": 1,
+          "2": 2,
+          "3": 3,
+          "4": 4,
+          "5": 5,
+          "6": 6,
+          "7": 7,
+          "8": 8
+        },
+        "scope": "Only this recipe; codes are not compared across legacy schemas.",
+        "evidence": "registry/recipes.v1.json#/recipes/8/host_contract"
+      },
+      {
+        "recipe_id": 9,
+        "key": "br_modernist_slab_tower",
+        "batch": 2,
+        "source_id": 5,
+        "host_schema": "pcg2",
+        "role_map": {
+          "0": 0,
+          "1": 1,
+          "2": 2,
+          "5": 8
+        },
+        "scope": "Only this recipe; codes are not compared across legacy schemas.",
+        "evidence": "registry/recipes.v1.json#/recipes/9/host_contract"
+      },
+      {
+        "recipe_id": 10,
+        "key": "batch1_regularcurtaintower",
+        "batch": 1,
+        "source_id": 5,
+        "host_schema": "pcg",
+        "role_map": {
+          "1": 1,
+          "2": 2,
+          "3": 3,
+          "4": 4,
+          "5": 5,
+          "6": 6,
+          "7": 7,
+          "8": 8
+        },
+        "scope": "Only this recipe; codes are not compared across legacy schemas.",
+        "evidence": "registry/recipes.v1.json#/recipes/10/host_contract"
+      },
+      {
+        "recipe_id": 11,
+        "key": "ea_podium_single_tower",
+        "batch": 2,
+        "source_id": 2,
+        "host_schema": "pcg2",
+        "role_map": {
+          "0": 0,
+          "1": 1,
+          "2": 2,
+          "5": 8,
+          "6": 10
+        },
+        "scope": "Only this recipe; codes are not compared across legacy schemas.",
+        "evidence": "registry/recipes.v1.json#/recipes/11/host_contract"
+      }
+    ],
+    "pcg": {
+      "attribute_map": {
+        "unit_id": "unit",
+        "floor_id": "floor",
+        "facade_id": "facade",
+        "semantic_slot": "semantic_slot",
+        "orientation": "rotation",
+        "nominal_size": "nominal_size",
+        "support_id": "support_slot",
+        "opening_id": "opening_slot",
+        "roof_plane_id": "roof_slot",
+        "allowed_family": "family_id"
+      },
+      "role_attribute": "host_role",
+      "legacy_id_attribute": "host_id",
+      "layout_required": [
+        "wing"
+      ],
+      "clearance_conversion": "Legacy scalar clearance explicitly broadcasts into local XYZ; no magnitude reinterpretation."
+    },
+    "pcg2": {
+      "attribute_map": {
+        "pcg2_orientation": "rotation",
+        "pcg2_nominal_size": "nominal_size"
+      },
+      "role_attribute": "pcg2_host_role",
+      "legacy_id_attribute": "pcg2_host_id",
+      "layout_required": [
+        "wing",
+        "facade",
+        "unit",
+        "floor",
+        "semantic_slot"
+      ],
+      "legacy_id_policy": "Preserve exact final Index as legacy evidence only; never decode address from it.",
+      "full_host_layout_required": [
+        "support_slot",
+        "opening_slot",
+        "roof_slot",
+        "clearance",
+        "family_id"
+      ]
+    },
+    "projection_policy": "Copy every existing legacy attribute exactly; add separate core fields. Preserve unprefixed first-batch host/state fields plus pcg/pcgs/pcgv/pcg2 appearance attrs. Compare legacy projections separately from new core schema.",
+    "random_policy": "Keep original source_id-based channel IDs and random node type, ranges, candidate order/weights. Classified recipe_id must never replace legacy source_id.",
+    "structure_ids": {
+      "pcg": "200000 + source_id*1000 + 17",
+      "pcg2": "8100 + source_id"
+    },
+    "surface_ids": {
+      "pcg": "10000 + source_id*1000 + channel*37",
+      "pcg2": "registered literal source IDs only; read original nodes from recipes.v1.json"
+    },
+    "inherited_behavior": "13 accepted first-batch Surface changes alter inherited Body/Essential appearance metadata while preserving nonmaterial geometry; do not sanitize during extraction.",
+    "quality_debt": "Japanese Suburban forced grammar 8 references an empty material slot; dogleg Essential duplicate_faces=228 (sum len(group)-1). Both remain explicit debt and untouched in step2."
+  },
+  "prototype_profile": {
+    "id": "contract-lab.v1",
+    "production_migration": false,
+    "required_checks": [
+      "typed constant and field socket acceptance",
+      "POINT attrs through Instance/Realize/Join",
+      "seven-INT stable addresses survive reordered Join",
+      "explicit state sampling on a different target domain",
+      "unknown address rejection",
+      "explicit Cap Material propagation",
+      "legacy8 assembly membership",
+      "new namespace vs unchanged legacy projection"
+    ],
+    "not_certified": [
+      "all twelve recipe Layouts",
+      "full support/reservation/reference integrity",
+      "all legacy state transforms",
+      "all material palettes",
+      "performance optimization",
+      "artistic/visual building quality",
+      "planned FACE Roof Domain",
+      "actual door/window opening boundaries",
+      "selective boundary cap-face material handling",
+      "full required/optional surface split"
+    ],
+    "experimental_recipe_id": 1000,
+    "layout_profile": {
+      "schema": "lab-b.pcg.experimental-layout-point-cube/v1",
+      "domains": {
+        "Body Domain": "POINT",
+        "Facade Cells": "POINT",
+        "Roof Domain": "POINT",
+        "Support Slots": "POINT",
+        "Attachment Domain": "POINT"
+      },
+      "geometry": "Loose descriptor vertices installed as closed unit cubes. Roof Domain is a POINT installation descriptor in this experiment, not the planned FACE roof surface domain.",
+      "not_geometry_certification": "No actual opening/recess, shared boundary, courtyard cap or canonical FACE Roof Domain is implemented."
+    },
+    "state_profile": {
+      "implemented": [
+        "schema_version",
+        "rule_version",
+        "assets_version",
+        "recipe_id",
+        "structure_state",
+        "valid",
+        "error_code",
+        "fallback",
+        "requested_width",
+        "effective_width",
+        "requested_depth",
+        "effective_depth"
+      ],
+      "extensions": [
+        "requested_height",
+        "effective_height",
+        "surface_seed",
+        "structure_seed",
+        "surface_salt",
+        "structure_salt"
+      ],
+      "omitted_production_fields": [
+        "requested_floors",
+        "effective_floors",
+        "requested_floor_height",
+        "effective_floor_height",
+        "requested_roof_height",
+        "effective_roof_height",
+        "requested_units",
+        "effective_units"
+      ],
+      "error_code_scope": {
+        "0": "lab enabled",
+        "2": "lab disabled"
+      },
+      "structure_rule": "Lab FLOORED_MODULO(Structure Seed + Structure Salt,3); not the production draw algorithm or its compatibility guarantee."
+    },
+    "host_profile": {
+      "roles": [
+        1,
+        8,
+        10
+      ],
+      "layout_roof_role": 6,
+      "known_single_domain_address": "wing/facade/unit/floor=0 are explicitly defined for this one-domain lab; not defaults for imported legacy hosts.",
+      "family_scope": {
+        "1": "lab superficial window blocks",
+        "-1": "explicitly no surface family for necessary attachment hosts"
+      },
+      "support_references": "window=-1; balcony=40; equipment=42; roof_slot=20 for equipment. Basic relational probe is possible; this does not certify production support constraints."
+    },
+    "material_profile": {
+      "face_role_scope": {
+        "10": "lab Body",
+        "20": "lab Essential",
+        "30": "lab Surface"
+      },
+      "cap_socket": "Explicit Cap Material is assigned to the entire lab Essential stream, including its closed roof cube. This proves typed material propagation, not selective wall-loop cap-face material preservation."
+    },
+    "surface_profile": "Single lab Surface stream contains only role=1 superficial window cubes. Required/Optional production stream split and complete style-compatible family selection remain planned."
+  }
+}

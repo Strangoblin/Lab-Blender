@@ -1,0 +1,18 @@
+{
+  "schema": "pcg-plants.code-freeze.v1",
+  "source_sha256": "e65b99c995c8ff7717d503b05bbfd0703276ac002a9a290968381a1a46003bff",
+  "files": {
+    "build_bezier_cone.py": "e0798ab79e05726cec3f8f17ce5e485b2ad33f95582144b6407a0d90ceda0c23",
+    "finalize_cubic_labels.py": "b51ba9acffb77ca0363c4d86794475f94ada85e05f9897f84554d2bfb9421c3e",
+    "finalize_fit_random.py": "f80eef31ad1670ccebf5efed775666a6e54b413d0de1b2bbfd7b9c273d4dcd7b",
+    "fit_bezier_trunk_data.py": "631d9d88c2be0a33b39f64dec19dc42725007033d99542b580de2d15ca7e1a9b",
+    "fit_random_nodes.py": "7eea02e88ad466f9669ad332d1cf0c0ccc2c8d9d698704c5536acd33b915c0f3",
+    "preview_bezier_cone.py": "c386c4588f940c4a3416daa6f840f606dd1a9f319fa5cbd2e039c274ff20a103",
+    "preview_fit_random.py": "c00deaad17d12b7d241a919fdbed5bbaaa839c00fcd967263cbf1eabf65316de",
+    "upgrade_fit_random.py": "8618443b69a5d5f73a607f6e41d79d181510b529b6603c85b74e883e3359d241",
+    "validate_bezier_cone.py": "1a10366b472d92ab7ac9510655e37c18f1f2d7aa1e226ebb5b5b70b30018c6a3",
+    "validate_fit_random.py": "82057f0cb4065eb2291cc25c8717c4e7312d92631a5129e626324dadc2490c4e",
+    "__init__.py": "872d7efcf8d2e0c64b40274c08c4ec5848c408d91190f742e25a1cf4cbf1b564",
+    "README.md": "132d054f0698f6d3da8e8da08877be13baa670cbddea2cefad94b3b9aa4f6fd5"
+  }
+}

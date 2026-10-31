@@ -1,34 +1,10 @@
 ---
 name: scene-audit
 description: Comprehensive scene inventory and documentation refresh
-trigger: periodic
 ---
 
-# Scene Audit
+# 旧路径兼容入口
 
-## Purpose
-Complete inventory of Library.blend: objects, materials, node groups, and their relationships.
+共享正文已迁至 [scene-audit](../../.agents/agents/blender-agent/workflows/scene-audit.md)。
 
-## Pipeline
-
-1. **Dump**: `python .claude/scripts/read_scene.py --json > /tmp/scene_audit.json`
-
-2. **Catalog**: Review JSON output for:
-   - New objects or materials since last audit
-   - Orphaned materials (not assigned to any object)
-   - Node groups not documented in memory
-
-3. **Update**: Refresh `memory/blend-file-structure.md` with current inventory
-
-4. **Prune**: Identify cleanup candidates:
-   - Default unused objects (Cube with default Material)
-   - Duplicate materials
-   - Empty collections
-
-## When to Run
-- After importing new node groups
-- After significant scene changes
-- Weekly as housekeeping
-
-## Output
-Updated `memory/blend-file-structure.md` with current snapshot.
+请读取规范文件并按其流程执行；本文件只保留旧路径兼容，不在此编辑或复制共享正文。

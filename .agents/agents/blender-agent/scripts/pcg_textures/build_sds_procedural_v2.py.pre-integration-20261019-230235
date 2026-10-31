@@ -1,0 +1,1057 @@
+﻿"""Build SDS-Procedural-v2: procedural reconstruction of the SDS output flow."""
+from __future__ import annotations
+
+import importlib.util
+import json
+import math
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+PROJECT = Path(r"C:\Programs\Blender\Blender Project\Lab-B")
+OUT = PROJECT / "Data" / "261018-PCG-Textures" / "SDS-Procedural-v2"
+BLEND_PATH = OUT / "SDS-Procedural-v2.blend"
+PREVIEWS = OUT / "previews"
+REPORTS = OUT / "reports"
+RECOVERY = OUT / "recovery"
+
+V1_PATH = Path(__file__).with_name("build_sds_procedural.py")
+spec = importlib.util.spec_from_file_location("sds_v1", V1_PATH)
+v1 = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(v1)
+
+N = v1.N
+L = v1.L
+def M(tree, op, a, b=None, loc=(0, 0), clamp=False, label=None):
+    if isinstance(clamp, str):
+        if label is None:
+            label = clamp
+        clamp = False
+    node = N(tree, "ShaderNodeMath", loc, label)
+    node.operation = op
+    node.use_clamp = clamp
+    for index, value in enumerate((a, b)):
+        if value is None:
+            continue
+        if isinstance(value, (int, float)):
+            node.inputs[index].default_value = float(value)
+        else:
+            L(tree, value, node.inputs[index])
+    return node.outputs[0]
+def VM(tree, op, a, b=None, loc=(0, 0), label=None):
+    node = N(tree, "ShaderNodeVectorMath", loc, label)
+    node.operation = op
+    for index, value in enumerate((a, b)):
+        if value is None:
+            continue
+        if isinstance(value, (tuple, list)):
+            node.inputs[index].default_value = value
+        else:
+            L(tree, value, node.inputs[index])
+    return node.outputs["Vector"]
+mix_color = v1.mix_color
+def noise_fac(tree, vector, scale, detail=6.0, roughness=0.6, distortion=0.0, loc=(0, 0), label=None):
+    node = N(tree, "ShaderNodeTexNoise", loc, label)
+    if vector is not None:
+        L(tree, vector, node.inputs["Vector"])
+    for name, value in (("Scale", scale), ("Detail", detail), ("Roughness", roughness), ("Distortion", distortion)):
+        if isinstance(value, (int, float)):
+            node.inputs[name].default_value = float(value)
+        else:
+            L(tree, value, node.inputs[name])
+    node.inputs["Lacunarity"].default_value = 2.0
+    return node.outputs["Fac"]
+
+
+def M3(tree, op, a, b, c, loc=(0, 0), label=None):
+    node = N(tree, "ShaderNodeMath", loc, label)
+    node.operation = op
+    for index, value in enumerate((a, b, c)):
+        if value is None:
+            continue
+        if isinstance(value, (int, float)):
+            node.inputs[index].default_value = float(value)
+        else:
+            L(tree, value, node.inputs[index])
+    return node.outputs[0]
+
+
+def vscale(tree, vector, scale, loc=(0, 0), label=None):
+    node = N(tree, "ShaderNodeVectorMath", loc, label)
+    node.operation = "SCALE"
+    L(tree, vector, node.inputs["Vector"])
+    if isinstance(scale, (int, float)):
+        node.inputs["Scale"].default_value = float(scale)
+    else:
+        L(tree, scale, node.inputs["Scale"])
+    return node.outputs["Vector"]
+
+
+def map_range_node(tree, value, lo, hi, loc=(0, 0), label=None):
+    node = N(tree, "ShaderNodeMapRange", loc, label)
+    node.interpolation_type = "SMOOTHSTEP"
+    L(tree, value, node.inputs["Value"])
+    for name, bound in (("From Min", lo), ("From Max", hi)):
+        if isinstance(bound, (int, float)):
+            node.inputs[name].default_value = float(bound)
+        else:
+            L(tree, bound, node.inputs[name])
+    node.inputs["To Min"].default_value = 0.0
+    node.inputs["To Max"].default_value = 1.0
+    return node
+
+
+def smooth(tree, value, lo, hi, loc=(0, 0), label=None):
+    return map_range_node(tree, value, lo, hi, loc, label).outputs["Result"]
+
+
+uv_mapping = v1.uv_mapping
+generator_shell = v1.generator_shell
+finish_group = v1.finish_group
+def bump_from_height(tree, height, strength, distance=0.1, loc=(1000, -400)):
+    bump = N(tree, "ShaderNodeBump", loc)
+    bump.inputs["Distance"].default_value = float(distance)
+    L(tree, height, bump.inputs["Height"])
+    if isinstance(strength, (int, float)):
+        bump.inputs["Strength"].default_value = float(strength)
+    else:
+        L(tree, strength, bump.inputs["Strength"])
+    return bump.outputs["Normal"]
+
+
+def ensure_dirs():
+    for folder in (OUT, PREVIEWS, REPORTS, RECOVERY):
+        folder.mkdir(parents=True, exist_ok=True)
+    if BLEND_PATH.exists():
+        import datetime
+        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        backup = RECOVERY / f"{BLEND_PATH.stem}-previous-{stamp}.blend"
+        shutil_copy(BLEND_PATH, backup)
+        print("BACKUP", backup, flush=True)
+
+
+def apply_uv(tree, inp):
+    _, mapping = uv_mapping(tree)
+    scale_xyz = N(tree, "ShaderNodeCombineXYZ", (-2200, 260))
+    L(tree, inp.outputs["Scale"], scale_xyz.inputs["X"])
+    L(tree, inp.outputs["Scale"], scale_xyz.inputs["Y"])
+    scale_xyz.inputs["Z"].default_value = 1.0
+    L(tree, scale_xyz.outputs["Vector"], mapping.inputs["Scale"])
+    rot_xyz = N(tree, "ShaderNodeCombineXYZ", (-2200, 100))
+    L(tree, inp.outputs["Rotation"], rot_xyz.inputs["Z"])
+    L(tree, rot_xyz.outputs["Vector"], mapping.inputs["Rotation"])
+    return mapping.outputs["Vector"]
+
+
+def white_noise(tree, vector, loc=(0, 0), label=None, w=0.0):
+    node = N(tree, "ShaderNodeTexWhiteNoise", loc, label)
+    node.noise_dimensions = "4D"
+    L(tree, vector, node.inputs["Vector"])
+    node.inputs["W"].default_value = float(w)
+    return node.outputs["Value"]
+
+
+def cell_random(tree, col, row, seed, loc=(0, 0), label=None, offset=0.0):
+    comb = N(tree, "ShaderNodeCombineXYZ", loc, label)
+    L(tree, col, comb.inputs["X"])
+    L(tree, row, comb.inputs["Y"])
+    L(tree, seed, comb.inputs["Z"])
+    return white_noise(tree, comb.outputs["Vector"], (loc[0] + 180, loc[1]), label, w=offset)
+
+
+def grid_coords(tree, uv, columns, rows, running_bond=False, loc=(0, 0)):
+    cells = N(tree, "ShaderNodeCombineXYZ", loc)
+    L(tree, columns, cells.inputs["X"])
+    L(tree, rows, cells.inputs["Y"])
+    cells.inputs["Z"].default_value = 1.0
+    coord = VM(tree, "MULTIPLY", uv, cells.outputs["Vector"], (loc[0] + 160, loc[1]), "SDS_Tile_Coord")
+    sep = N(tree, "ShaderNodeSeparateXYZ", (loc[0] + 340, loc[1]))
+    L(tree, coord, sep.inputs["Vector"])
+    row = M(tree, "FLOOR", sep.outputs["Y"], None, (loc[0] + 500, loc[1] - 60), label="Row")
+    x = sep.outputs["X"]
+    if running_bond:
+        parity = M(tree, "MODULO", row, 2.0, (loc[0] + 640, loc[1] - 160))
+        half = M(tree, "MULTIPLY", parity, 0.5, (loc[0] + 780, loc[1] - 160))
+        x = M(tree, "ADD", x, half, (loc[0] + 920, loc[1] - 60))
+    col = M(tree, "FLOOR", x, None, (loc[0] + 1060, loc[1] + 40), label="Column")
+    fx = M(tree, "FRACT", x, None, (loc[0] + 1060, loc[1] - 60))
+    fy = M(tree, "FRACT", sep.outputs["Y"], None, (loc[0] + 1060, loc[1] - 180))
+    ex = M(tree, "MINIMUM", fx, M(tree, "SUBTRACT", 1.0, fx, (loc[0] + 1060, loc[1] - 300)), (loc[0] + 1220, loc[1] + 40))
+    ey = M(tree, "MINIMUM", fy, M(tree, "SUBTRACT", 1.0, fy, (loc[0] + 1060, loc[1] - 420)), (loc[0] + 1220, loc[1] - 120))
+    edge = M(tree, "MINIMUM", ex, ey, (loc[0] + 1380, loc[1] - 40), label="Cell_Edge")
+    return dict(col=col, row=row, fx=fx, fy=fy, edge=edge)
+
+
+def edge_band(tree, edge, gap, bevel, loc=(0, 0)):
+    face = map_range_node(tree, edge, gap, bevel, loc, "SDS_Bevel")
+    if isinstance(bevel, (int, float)):
+        quarter = max(0.004, bevel * 0.25)
+    else:
+        scaled = M(tree, "MULTIPLY", bevel, 0.25, (loc[0] + 60, loc[1] - 220))
+        quarter = M(tree, "MAXIMUM", scaled, 0.004, (loc[0] + 200, loc[1] - 220))
+    if isinstance(gap, (int, float)) and isinstance(quarter, (int, float)):
+        high = gap + quarter
+    else:
+        high = M(tree, "ADD", gap, quarter, (loc[0] + 340, loc[1] - 280))
+    seam = map_range_node(tree, edge, gap, high, (loc[0] + 200, loc[1] - 160), "SDS_Gap")
+    return face.outputs["Result"], seam.outputs["Result"]
+
+
+def build_brick():
+    tree = generator_shell(
+        "SDS_Gen_Brick",
+        "BlueBrick flow: 9x30 running-bond tile generator -> bevel/gap -> "
+        "flood-fill colour layers -> grunge -> height/AO/normal.",
+    )
+    add_float = v1.add_float
+    add_color = v1.add_color
+    add_float(tree, "Columns", 9.0, 1.0, 64.0, "SDS tile_generator x_amount.")
+    add_float(tree, "Rows", 30.0, 1.0, 128.0, "SDS tile_generator y_amount.")
+    add_float(tree, "Mortar Width", 0.02, 0.0, 0.2, "SDS interstice.")
+    add_float(tree, "Bevel Width", 0.10, 0.0, 0.4, "SDS bevel + slope blur width.")
+    add_color(tree, "Color A", (0.3013, 0.2597, 0.2215, 1.0), "Dominant brick plane.")
+    add_color(tree, "Color B", (0.2736, 0.2356, 0.2011, 1.0), "Second brick plane.")
+    add_color(tree, "Color C", (0.2438, 0.2087, 0.1778, 1.0), "Darker brick / grunge.")
+    add_color(tree, "Color D", (0.3730, 0.3247, 0.2762, 1.0), "Lighter brick highlight.")
+    add_color(tree, "Mortar Color", (0.1600, 0.1450, 0.1250, 1.0), "Recessed mortar.")
+
+    inp = N(tree, "NodeGroupInput", (-2800, 0))
+    uv = apply_uv(tree, inp)
+    g = grid_coords(tree, uv, inp.outputs["Columns"], inp.outputs["Rows"], True, (-1900, 200))
+    face, seam = edge_band(
+        tree, g["edge"], inp.outputs["Mortar Width"], inp.outputs["Bevel Width"], (-400, 300)
+    )
+    gap_mask = M(tree, "SUBTRACT", 1.0, seam, (-200, 120), label="Mortar_Mask")
+
+    r1 = cell_random(tree, g["col"], g["row"], inp.outputs["Seed"], (-1900, 620), "Per_Brick_Random")
+    r2 = cell_random(tree, g["col"], g["row"], inp.outputs["Seed"], (-1900, 480), "Per_Brick_Random_B", offset=13.7)
+    coarse = noise_fac(tree, uv, 3.0, 5.0, 0.62, 0.2, (-1500, 760), "Coarse_Grunge")
+    mid = noise_fac(tree, uv, 11.0, 8.0, 0.58, 0.35, (-1500, 600), "Mid_Grunge")
+    fine = noise_fac(tree, uv, 38.0, 8.0, 0.55, 0.0, (-1500, 440), "Fine_Surface")
+
+    c_ab = mix_color(tree, r1, inp.outputs["Color A"], inp.outputs["Color B"], "MIX", (-1200, 780), "Brick_Plane_Mix")
+    var = M(tree, "MULTIPLY", coarse, M(tree, "MULTIPLY", inp.outputs["Variation"], 1.95, (-1400, 920)), (-1300, 900))
+    c_abc = mix_color(tree, var, c_ab, inp.outputs["Color C"], "MIX", (-1000, 780), "Grunge_Layer")
+    mottle = M(tree, "MULTIPLY", mid, 0.68, (-1300, 1020))
+    c_abcd = mix_color(tree, mottle, c_abc, inp.outputs["Color D"], "MIX", (-800, 780), "Mottle_Layer")
+    bright = M3(tree, "MULTIPLY_ADD", r2, 0.34, 0.82, (-1200, 1060))
+    vec = vscale(tree, c_abcd, bright, (-600, 780), "Brick_Brightness")
+    mortar_amt = M(tree, "MULTIPLY", gap_mask, 0.55, (-600, 980))
+    base_face = mix_color(tree, mortar_amt, vec, inp.outputs["Mortar Color"], "MIX", (-400, 780), "Mortar_Blend")
+    tint = mix_color(tree, 1.0, base_face, inp.outputs["Tint"], "MULTIPLY", (-200, 780), "Tint")
+
+    h_surface = M(tree, "ADD", 0.28, M(tree, "MULTIPLY", face, 0.17, (0, 300)), (200, 300), label="Brick_Height")
+    h_surface = M(tree, "ADD", h_surface, M(tree, "MULTIPLY", coarse, 0.065, (200, 180)), (380, 260))
+    h_surface = M(tree, "ADD", h_surface, M(tree, "MULTIPLY", fine, 0.038, (200, 60)), (560, 220))
+    h_surface = M(tree, "ADD", h_surface, M3(tree, "MULTIPLY_ADD", r1, 0.10, -0.05, (560, 80)), (720, 200))
+
+    rough_delta = M3(tree, "MULTIPLY_ADD", mid, 0.14, -0.07, (200, -100))
+    rough_delta = M(tree, "ADD", rough_delta, M3(tree, "MULTIPLY_ADD", coarse, 0.05, -0.025, (200, -180)), (380, -120))
+    rough_delta = M(tree, "ADD", rough_delta, M3(tree, "MULTIPLY_ADD", r1, 0.06, -0.03, (480, -20)), (520, -90))
+    rough = M(tree, "ADD", inp.outputs["Roughness"], rough_delta, (620, -100), True)
+    ao_raw = M(tree, "ADD", 0.82, M(tree, "MULTIPLY", face, 0.18, (200, -260)), (380, -260))
+    ao = M(tree, "POWER", ao_raw, inp.outputs["AO Strength"], (560, -260), True)
+    normal = bump_from_height(tree, h_surface, inp.outputs["Normal Strength"], 0.02, (560, -460))
+    finish_group(tree, tint, h_surface, rough, inp.outputs["Metallic"], normal, ao)
+
+
+def build_wood():
+    tree = generator_shell(
+        "SDS_Gen_WoodPlanks",
+        "WoodSquareFloor flow: concentric mitred parquet rings around a diamond of horizontal planks; "
+        "subtle long grain, bevels, height/AO/normal.",
+    )
+    add_float = v1.add_float
+    add_color = v1.add_color
+    add_float(tree, "Central Size", 0.50, 0.30, 0.50, "Half size of the central diamond in UV units.")
+    add_float(tree, "Ring Spacing", 0.075, 0.04, 0.12, "Spacing of the concentric parquet rings.")
+    add_float(tree, "Plank Rows", 10.0, 2.0, 20.0, "Horizontal planks inside the central diamond.")
+    add_float(tree, "Gap Width", 0.0015, 0.0, 0.04, "Recessed seam width.")
+    add_float(tree, "Bevel Width", 0.007, 0.0, 0.12, "Bevel width around every seam.")
+    add_float(tree, "Grain Scale", 1.0, 0.1, 4.0, "Long grain frequency multiplier.")
+    add_color(tree, "Color A", (0.2235, 0.1139, 0.0619, 1.0), "Mid plank.")
+    add_color(tree, "Color B", (0.2679, 0.1436, 0.0830, 1.0), "Light plank.")
+    add_color(tree, "Color C", (0.1965, 0.0991, 0.0528, 1.0), "Dark grain and shadow.")
+    add_color(tree, "Highlight Color", (0.3670, 0.2140, 0.1360, 1.0), "Sunlit bevel / grain highlight.")
+    add_color(tree, "Seam Color", (0.0550, 0.0310, 0.0180, 1.0), "Recessed seam.")
+
+    inp = N(tree, "NodeGroupInput", (-3200, 0))
+    uv = apply_uv(tree, inp)
+    sep = N(tree, "ShaderNodeSeparateXYZ", (-2800, 320))
+    L(tree, uv, sep.inputs["Vector"])
+    u = sep.outputs["X"]
+    v = sep.outputs["Y"]
+
+    # Diamond distance: constant d is a square rotated 45 degrees.
+    du = M(tree, "SUBTRACT", M(tree, "ADD", u, v, (-2600, 520)), 1.0, (-2450, 520))
+    dv = M(tree, "SUBTRACT", u, v, (-2600, 400))
+    d = M(tree, "MAXIMUM", M(tree, "ABSOLUTE", du, None, (-2450, 520)), M(tree, "ABSOLUTE", dv, None, (-2450, 400)), (-2300, 460), label="Diamond_Distance")
+
+    central = inp.outputs["Central Size"]
+    spacing = inp.outputs["Ring Spacing"]
+    bounds = []
+    for index in range(6):
+        base = central if index == 0 else bounds[-1]
+        bounds.append(M(tree, "ADD", base, spacing, (-2400 + index * 120, 700)))
+
+    # Ring index and distance to the nearest ring boundary.
+    rid = M(tree, "GREATER_THAN", d, central, (-2100, 820))
+    rd = M(tree, "ABSOLUTE", M(tree, "SUBTRACT", d, central, (-2200, 900)), None, (-2050, 900))
+    for index, bound in enumerate(bounds):
+        gt = M(tree, "GREATER_THAN", d, bound, (-1950, 820 - index * 40))
+        rid = M(tree, "ADD", rid, gt, (-1750, 820 - index * 40))
+        delta = M(tree, "ABSOLUTE", M(tree, "SUBTRACT", d, bound, (-1900, 980 - index * 40)), None, (-1700, 980 - index * 40))
+        rd = M(tree, "MINIMUM", rd, delta, (-1500, 900 - index * 30))
+
+    # Horizontal planks inside the central diamond.
+    rows = inp.outputs["Plank Rows"]
+    pv = M(tree, "MULTIPLY", v, rows, (-2600, 1060))
+    vf = M(tree, "FRACT", pv, None, (-2450, 1060))
+    vr = M(tree, "FLOOR", pv, None, (-2450, 940))
+    vdist = M(tree, "MINIMUM", vf, M(tree, "SUBTRACT", 1.0, vf, (-2300, 980)), (-2150, 1060))
+    vdist = M(tree, "DIVIDE", vdist, rows, (-2000, 1060), label="Plank_Row_Distance")
+
+    row_comb = N(tree, "ShaderNodeCombineXYZ", (-2450, 1240))
+    L(tree, vr, row_comb.inputs["X"])
+    L(tree, inp.outputs["Seed"], row_comb.inputs["Y"])
+    row_rnd = white_noise(tree, row_comb.outputs["Vector"], (-2250, 1240), "Per_Plank_Random")
+    cedge = M(tree, "MULTIPLY", vdist, 1.0, (-1200, 1180), label="Central_Seam_Distance")
+    cm = M(tree, "SUBTRACT", 1.0, smooth(tree, d, central, M(tree, "ADD", central, 0.008, (-1900, 1120)), (-1750, 1120)), (-1600, 1120), label="Central_Diamond_Mask")
+    edge = M3(tree, "MULTIPLY_ADD", M(tree, "SUBTRACT", cedge, rd, (-1250, 1080)), cm, rd, (-1050, 1050), "Combined_Seam_Distance")
+
+    face, seam = edge_band(
+        tree, edge, inp.outputs["Gap Width"], inp.outputs["Bevel Width"], (-800, 900)
+    )
+    gap_fac = M(tree, "SUBTRACT", 1.0, face, (-600, 760), label="Gap_Factor")
+
+    ring_rnd = cell_random(tree, rid, vr, inp.outputs["Seed"], (-2300, 1540), "Ring_Random")
+    seg_comb = N(tree, "ShaderNodeCombineXYZ", (-2200, 1680))
+    seg_comb.inputs["X"].default_value = 0.0
+    L(tree, vr, seg_comb.inputs["Y"])
+    L(tree, inp.outputs["Seed"], seg_comb.inputs["Z"])
+    seg_rnd = white_noise(tree, seg_comb.outputs["Vector"], (-2000, 1680), "Segment_Random")
+
+    # Long horizontal grain, gently warped, kept subtle like the SDS output.
+    warp = noise_fac(tree, uv, 2.4, 3.0, 0.55, 0.35, (-2300, 1860), "Grain_Warp")
+    wc = M(tree, "SUBTRACT", warp, 0.5, (-2100, 1860))
+    gx = M3(tree, "MULTIPLY_ADD", u, 2.2, M(tree, "MULTIPLY", wc, 0.55, (-1950, 1980)), (-1800, 1900))
+    gy = M3(tree, "MULTIPLY_ADD", v, 42.0, M(tree, "MULTIPLY", wc, 1.15, (-1950, 1860)), (-1800, 1780))
+    gx = M(tree, "MULTIPLY", gx, inp.outputs["Grain Scale"], (-1650, 1900))
+    gy = M(tree, "MULTIPLY", gy, inp.outputs["Grain Scale"], (-1650, 1780))
+    gvec = N(tree, "ShaderNodeCombineXYZ", (-1500, 1840))
+    L(tree, gx, gvec.inputs["X"])
+    L(tree, gy, gvec.inputs["Y"])
+    gvec.inputs["Z"].default_value = 0.0
+    grain = noise_fac(tree, gvec.outputs["Vector"], 1.15, 3.0, 0.52, 0.0, (-1300, 1840), "Long_Grain")
+    pores = noise_fac(tree, VM(tree, "MULTIPLY", uv, (4.0, 92.0, 1.0), (-1500, 2060)), 1.0, 2.0, 0.45, 0.0, (-1300, 2020), "Fine_Pores")
+
+    # Mitred ring grain: long fibres follow the diamond edges; planks stay horizontal.
+    qu = M(tree, "SUBTRACT", u, 0.5, (-1500, 2180))
+    qv = M(tree, "SUBTRACT", v, 0.5, (-1500, 2120))
+    sector = smooth(tree, M(tree, "MULTIPLY", qu, qv, (-1350, 2150)), -0.015, 0.015, (-1200, 2150), "Ring_Sector")
+    diag_sum = M(tree, "ADD", u, v, (-1500, 2300))
+    diag_diff = M(tree, "SUBTRACT", u, v, (-1500, 2240))
+    ring_vec_a = N(tree, "ShaderNodeCombineXYZ", (-1300, 2320))
+    L(tree, M3(tree, "MULTIPLY_ADD", diag_sum, 2.2, M(tree, "MULTIPLY", wc, 0.55, (-1500, 2360)), (-1350, 2320)), ring_vec_a.inputs["X"])
+    L(tree, M(tree, "MULTIPLY", diag_diff, 58.0, (-1500, 2280)), ring_vec_a.inputs["Y"])
+    ring_vec_a.inputs["Z"].default_value = 0.0
+    ring_grain_a = noise_fac(tree, ring_vec_a.outputs["Vector"], 1.15, 3.0, 0.52, 0.0, (-1150, 2320), "Ring_Grain_Sum")
+    ring_vec_b = N(tree, "ShaderNodeCombineXYZ", (-1300, 2420))
+    L(tree, M(tree, "MULTIPLY", diag_diff, 2.2, (-1500, 2450)), ring_vec_b.inputs["X"])
+    L(tree, M3(tree, "MULTIPLY_ADD", diag_sum, 58.0, M(tree, "MULTIPLY", wc, 0.55, (-1500, 2480)), (-1350, 2420)), ring_vec_b.inputs["Y"])
+    ring_vec_b.inputs["Z"].default_value = 0.0
+    ring_grain_b = noise_fac(tree, ring_vec_b.outputs["Vector"], 1.15, 3.0, 0.52, 0.0, (-1150, 2420), "Ring_Grain_Diff")
+    ring_grain = M(tree, "ADD", M(tree, "MULTIPLY", ring_grain_b, M(tree, "SUBTRACT", 1.0, sector, (-1000, 2150)), (-850, 2320)), M(tree, "MULTIPLY", ring_grain_a, sector, (-850, 2420)), (-700, 2360), label="Ring_Grain")
+    center_mask = smooth(tree, d, M(tree, "SUBTRACT", central, 0.004, (-1500, 2550)), M(tree, "ADD", central, 0.004, (-1350, 2550)), (-1200, 2520), "Center_Mask")
+    grain = M(tree, "ADD", M(tree, "MULTIPLY", grain, M(tree, "SUBTRACT", 1.0, center_mask, (-1000, 2520)), (-850, 2480)), M(tree, "MULTIPLY", ring_grain, center_mask, (-700, 2560)), (-500, 2500), label="Grain_Oriented")
+
+    tone = M3(tree, "MULTIPLY_ADD", ring_rnd, 0.16, 0.70, (-2000, 2120))
+    tone = M(tree, "ADD", tone, M(tree, "MULTIPLY", row_rnd, 0.14, (-1950, 2300)), (-1800, 2120))
+    tone = M(tree, "ADD", tone, M(tree, "MULTIPLY", seg_rnd, 0.06, (-1850, 2240)), (-1700, 2120))
+    c_ab = mix_color(tree, M(tree, "MULTIPLY", ring_rnd, 0.32, (-1500, 2280)), inp.outputs["Color A"], inp.outputs["Color B"], "MIX", (-1300, 2200), "Ring_Plane")
+    c_ab = vscale(tree, c_ab, tone, (-1100, 2200), "Plank_Tone")
+    gdark = smooth(tree, grain, 0.40, 0.62, (-1300, 2380), "Grain_Dark")
+    glight = smooth(tree, grain, 0.58, 0.84, (-1300, 2500), "Grain_Light")
+    c_dark = mix_color(tree, M(tree, "MULTIPLY", gdark, 0.55, (-1100, 2380)), c_ab, inp.outputs["Color C"], "MIX", (-900, 2300), "Dark_Grain")
+    c_light = mix_color(tree, M(tree, "MULTIPLY", glight, 0.50, (-1100, 2500)), c_dark, inp.outputs["Highlight Color"], "MIX", (-700, 2380), "Light_Grain")
+    c_pore = mix_color(tree, M(tree, "MULTIPLY", smooth(tree, pores, 0.62, 0.94, (-1100, 2620)), 0.08, (-900, 2620)), c_light, inp.outputs["Color C"], "MIX", (-500, 2420), "Pore_Layer")
+    rim = smooth(tree, edge, M(tree, "ADD", inp.outputs["Gap Width"], M(tree, "MULTIPLY", inp.outputs["Bevel Width"], 0.45, (-800, 2600)), (-650, 2600)), M(tree, "ADD", inp.outputs["Gap Width"], inp.outputs["Bevel Width"], (-650, 2720)), (-500, 2650), "Bevel_Rim")
+    c_bevel = mix_color(tree, M(tree, "MULTIPLY", rim, 0.35, (-300, 2650)), c_pore, inp.outputs["Highlight Color"], "MIX", (-100, 2500), "Bevel_Light")
+    base_face = mix_color(tree, gap_fac, c_bevel, inp.outputs["Seam Color"], "MIX", (100, 2400), "Seam_Color_Mix")
+    base_face = mix_color(tree, 1.0, base_face, inp.outputs["Tint"], "MULTIPLY", (300, 2400), "Tint")
+
+    height = M(tree, "ADD", 0.26, M(tree, "MULTIPLY", face, 0.50, (100, 1300)), (300, 1300), label="Parquet_Height")
+    height = M(tree, "ADD", height, M(tree, "MULTIPLY", grain, 0.06, (300, 1180)), (500, 1250))
+    height = M(tree, "ADD", height, M(tree, "MULTIPLY", ring_rnd, 0.025, (500, 1060)), (700, 1200))
+    height = M(tree, "MINIMUM", height, 0.98, (820, 1200))
+    rough_delta = M3(tree, "MULTIPLY_ADD", grain, 0.10, -0.05, (500, 900))
+    rough = M(tree, "ADD", inp.outputs["Roughness"], rough_delta, (700, 900), True)
+    ao_raw = M(tree, "ADD", 0.30, M(tree, "MULTIPLY", face, 0.64, (500, 760)), (700, 760))
+    ao_raw = M(tree, "ADD", ao_raw, M(tree, "MULTIPLY", ring_rnd, 0.02, (700, 640)), (860, 740))
+    ao = M(tree, "POWER", ao_raw, inp.outputs["AO Strength"], (1000, 740), True)
+    normal = bump_from_height(tree, height, inp.outputs["Normal Strength"], 0.015, (1000, 520))
+    finish_group(tree, base_face, height, rough, inp.outputs["Metallic"], normal, ao)
+
+
+def build_blanks():
+    tree = generator_shell(
+        "SDS_Gen_Blanks",
+        "BlanksInRow flow: ten horizontal blanks -> bevel -> soft mottling and fine horizontal streaks -> "
+        "height/AO/normal.",
+    )
+    add_float = v1.add_float
+    add_color = v1.add_color
+    add_float(tree, "Panel Rows", 10.0, 1.0, 40.0, "Horizontal blanks in the tile.")
+    add_float(tree, "Gap Width", 0.0015, 0.0, 0.04, "Recessed seam width.")
+    add_float(tree, "Bevel Width", 0.007, 0.0, 0.12, "Bevel width around each blank.")
+    add_float(tree, "Cloud Scale", 2.1, 0.2, 20.0, "Soft mottling frequency.")
+    add_color(tree, "Color A", (0.6409, 0.3333, 0.2490, 1.0), "Warm blank plane.")
+    add_color(tree, "Color B", (0.8493, 0.4736, 0.3693, 1.0), "Light blank plane.")
+    add_color(tree, "Color C", (0.9941, 0.7371, 0.6032, 1.0), "Pale highlight plane.")
+    add_color(tree, "Stain Color", (0.2153, 0.1031, 0.0748, 1.0), "Stain / seam.")
+
+    inp = N(tree, "NodeGroupInput", (-3000, 0))
+    uv = apply_uv(tree, inp)
+    sep = N(tree, "ShaderNodeSeparateXYZ", (-2600, 260))
+    L(tree, uv, sep.inputs["Vector"])
+    u = sep.outputs["X"]
+    v = sep.outputs["Y"]
+
+    rows = inp.outputs["Panel Rows"]
+    pv = M(tree, "MULTIPLY", v, rows, (-2350, 400))
+    vf = M(tree, "FRACT", pv, None, (-2200, 400))
+    vr = M(tree, "FLOOR", pv, None, (-2200, 280))
+    edge = M(tree, "MINIMUM", vf, M(tree, "SUBTRACT", 1.0, vf, (-2050, 320)), (-1900, 400))
+    edge = M(tree, "DIVIDE", edge, rows, (-1750, 400), label="Panel_Seam_Distance")
+    face, seam = edge_band(tree, edge, inp.outputs["Gap Width"], inp.outputs["Bevel Width"], (-1500, 400))
+    gap_fac = M(tree, "SUBTRACT", 1.0, face, (-1300, 260), label="Gap_Factor")
+
+    row_comb = N(tree, "ShaderNodeCombineXYZ", (-2100, 620))
+    L(tree, vr, row_comb.inputs["X"])
+    L(tree, inp.outputs["Seed"], row_comb.inputs["Y"])
+    row_rnd = white_noise(tree, row_comb.outputs["Vector"], (-1900, 620), "Per_Blank_Random")
+
+    warp = noise_fac(tree, uv, 2.6, 4.0, 0.55, 0.30, (-2300, 820), "Surface_Warp")
+    wc = M(tree, "SUBTRACT", warp, 0.5, (-2100, 820))
+    fx = M3(tree, "MULTIPLY_ADD", u, 7.0, M(tree, "MULTIPLY", wc, 0.7, (-1950, 940)), (-1800, 860))
+    fy = M3(tree, "MULTIPLY_ADD", v, 72.0, M(tree, "MULTIPLY", wc, 1.4, (-1950, 820)), (-1800, 740))
+    fvec = N(tree, "ShaderNodeCombineXYZ", (-1650, 800))
+    L(tree, fx, fvec.inputs["X"])
+    L(tree, fy, fvec.inputs["Y"])
+    fvec.inputs["Z"].default_value = 0.0
+    fine = noise_fac(tree, fvec.outputs["Vector"], 1.0, 3.0, 0.52, 0.0, (-1450, 800), "Horizontal_Streaks")
+    cloud = noise_fac(tree, uv, inp.outputs["Cloud Scale"], 5.0, 0.60, 0.30, (-1450, 1000), "Soft_Mottle")
+    cloud2 = noise_fac(tree, VM(tree, "MULTIPLY", uv, (3.4, 2.1, 1.0), (-1650, 1160)), 1.2, 4.0, 0.50, 0.20, (-1450, 1160), "Broad_Tone")
+    band = noise_fac(tree, VM(tree, "MULTIPLY", uv, (1.0, 7.0, 1.0), (-1650, 1320)), 1.0, 2.0, 0.50, 0.0, (-1450, 1320), "Soft_Horizontal_Band")
+
+    cloud_sel = smooth(tree, cloud, 0.30, 0.72, (-1200, 1000), "Mottle_Select")
+    fine_sel = smooth(tree, fine, 0.56, 0.90, (-1200, 800), "Streak_Select")
+    broad_sel = smooth(tree, cloud2, 0.28, 0.74, (-1200, 1160), "Broad_Select")
+    band_sel = smooth(tree, band, 0.30, 0.70, (-1200, 1320), "Band_Select")
+
+    c_ab = mix_color(tree, broad_sel, inp.outputs["Color A"], inp.outputs["Color B"], "MIX", (-1000, 1180), "Broad_Plane")
+    c_ab = mix_color(tree, M(tree, "MULTIPLY", cloud_sel, 0.70, (-1000, 1040)), c_ab, inp.outputs["Color C"], "MIX", (-800, 1180), "Mottle_Plane")
+    c_ab = mix_color(tree, M(tree, "MULTIPLY", band_sel, 0.08, (-900, 1320)), c_ab, inp.outputs["Color B"], "MIX", (-650, 1180), "Band_Tone")
+    c_light = mix_color(tree, M(tree, "MULTIPLY", fine_sel, 0.14, (-900, 900)), c_ab, inp.outputs["Color C"], "MIX", (-500, 1180), "Fine_Highlights")
+    c_dark = mix_color(tree, M(tree, "MULTIPLY", smooth(tree, fine, 0.08, 0.38, (-900, 780)), 0.020, (-700, 780)), c_light, inp.outputs["Stain Color"], "MIX", (-300, 1180), "Fine_Shadows")
+    tone = M3(tree, "MULTIPLY_ADD", row_rnd, 0.14, 0.84, (-700, 1400))
+    c_dark = vscale(tree, c_dark, tone, (-100, 1180), "Blank_Row_Tone")
+    c_gap = mix_color(tree, M(tree, "MULTIPLY", gap_fac, 0.55, (0, 1180)), c_dark, inp.outputs["Stain Color"], "MIX", (100, 1180), "Seam_Color")
+    rim = smooth(tree, edge, M(tree, "ADD", inp.outputs["Gap Width"], M(tree, "MULTIPLY", inp.outputs["Bevel Width"], 0.35, (-100, 1500)), (-100, 1540)), M(tree, "ADD", inp.outputs["Gap Width"], inp.outputs["Bevel Width"], (-100, 1600)), (-100, 1480), "Bevel_Rim")
+    base_face = mix_color(tree, M(tree, "MULTIPLY", rim, 0.25, (250, 1500)), c_gap, inp.outputs["Color C"], "MIX", (250, 1280), "Blank_Bevel_Highlight")
+    base_face = mix_color(tree, 1.0, base_face, inp.outputs["Tint"], "MULTIPLY", (450, 1280), "Tint")
+
+    height = M(tree, "ADD", 0.61, M(tree, "MULTIPLY", face, 0.20, (250, 700)), (450, 700), label="Blank_Height")
+    height = M(tree, "ADD", height, M(tree, "MULTIPLY", M(tree, "SUBTRACT", cloud, 0.5, (250, 580)), 0.120, (450, 580)), (650, 660))
+    height = M(tree, "ADD", height, M(tree, "MULTIPLY", M(tree, "SUBTRACT", fine, 0.5, (450, 460)), 0.050, (650, 460)), (850, 620))
+    height = M(tree, "MINIMUM", height, 0.98, (1000, 620))
+    rough_delta = M3(tree, "MULTIPLY_ADD", cloud, 0.06, -0.03, (650, 260))
+    rough = M(tree, "ADD", inp.outputs["Roughness"], rough_delta, (850, 260), True)
+    ao_raw = M(tree, "ADD", 0.60, M(tree, "MULTIPLY", face, 0.39, (650, 100)), (850, 100))
+    ao_raw = M(tree, "SUBTRACT", ao_raw, M(tree, "MULTIPLY", smooth(tree, fine, 0.05, 0.25, (650, 20)), 0.035, (800, 20)), (1000, 60))
+    ao = M(tree, "POWER", ao_raw, inp.outputs["AO Strength"], (1100, 60), True)
+    normal = bump_from_height(tree, height, inp.outputs["Normal Strength"], 0.010, (1100, -160))
+    finish_group(tree, base_face, height, rough, inp.outputs["Metallic"], normal, ao)
+
+
+def build_fur():
+    tree = generator_shell(
+        "SDS_Gen_Fur",
+        "Fur flow: continuous 45-degree strands -> varying ribbon width -> soft clump and fibre shading -> "
+        "root/tip colour -> height/AO/normal.",
+    )
+    add_float = v1.add_float
+    add_color = v1.add_color
+    add_float(tree, "Strands", 44.0, 12.0, 120.0, "Number of strands across the tile.")
+    add_float(tree, "Strand Width", 0.30, 0.05, 0.60, "Ribbon width within each strand cell.")
+    add_float(tree, "Clump Scale", 5.0, 1.0, 40.0, "Clump noise frequency.")
+    add_float(tree, "Distortion", 0.28, 0.0, 1.0, "Flow warp strength.")
+    add_color(tree, "Root Color", (0.5343, 0.1683, 0.0968, 1.0), "Root / shadow tint.")
+    add_color(tree, "Tip Color", (0.8868, 0.3577, 0.2076, 1.0), "Lit tip tint.")
+    add_color(tree, "Clump Color", (0.6008, 0.2052, 0.1194, 1.0), "Clump tint.")
+    add_color(tree, "Highlight Color", (0.9939, 0.4567, 0.2646, 1.0), "Fine sheen highlight.")
+
+    inp = N(tree, "NodeGroupInput", (-3400, 0))
+    uv = apply_uv(tree, inp)
+    sep = N(tree, "ShaderNodeSeparateXYZ", (-3000, 260))
+    L(tree, uv, sep.inputs["Vector"])
+    u = sep.outputs["X"]
+    v = sep.outputs["Y"]
+
+    ca = math.cos(math.radians(45.0))
+    sa = math.sin(math.radians(45.0))
+    rx = M(tree, "SUBTRACT", M(tree, "MULTIPLY", u, ca, (-2700, 360)), M(tree, "MULTIPLY", v, sa, (-2700, 240)), (-2500, 320), label="Flow_Across")
+    ry = M(tree, "ADD", M(tree, "MULTIPLY", u, sa, (-2700, 480)), M(tree, "MULTIPLY", v, ca, (-2700, 600)), (-2500, 520), label="Flow_Along")
+    warp = noise_fac(tree, uv, 2.6, 4.0, 0.58, 0.25, (-2900, 760), "Flow_Warp")
+    warp2 = noise_fac(tree, uv, 7.0, 3.0, 0.52, 0.10, (-2900, 900), "Flow_Warp_Fine")
+    wc = M(tree, "SUBTRACT", warp, 0.5, (-2700, 760))
+    wc2 = M(tree, "SUBTRACT", warp2, 0.5, (-2700, 900))
+    rx = M(tree, "ADD", rx, M(tree, "MULTIPLY", wc, M(tree, "MULTIPLY", inp.outputs["Distortion"], 0.55, (-2500, 760)), (-2300, 760)), (-2100, 320))
+    ry = M(tree, "ADD", ry, M(tree, "MULTIPLY", wc2, M(tree, "MULTIPLY", inp.outputs["Distortion"], 0.40, (-2500, 900)), (-2300, 900)), (-2100, 520))
+
+    s = M(tree, "MULTIPLY", rx, inp.outputs["Strands"], (-1900, 400), label="Strand_Coordinate")
+    t = M(tree, "MULTIPLY", ry, 3.0, (-1900, 560))
+    sc = M(tree, "FRACT", s, None, (-1700, 400))
+    sid = M(tree, "FLOOR", s, None, (-1700, 280))
+    sid_comb = N(tree, "ShaderNodeCombineXYZ", (-1500, 280))
+    L(tree, sid, sid_comb.inputs["X"])
+    L(tree, inp.outputs["Seed"], sid_comb.inputs["Y"])
+    srnd = white_noise(tree, sid_comb.outputs["Vector"], (-1300, 280), "Strand_Random")
+    srnd2 = white_noise(tree, sid_comb.outputs["Vector"], (-1300, 160), "Strand_Random_B", w=11.3)
+    center = M3(tree, "MULTIPLY_ADD", M(tree, "SUBTRACT", srnd, 0.5, (-1100, 280)), 0.18, 0.5, (-900, 280))
+    width = M3(tree, "MULTIPLY_ADD", M(tree, "SUBTRACT", srnd2, 0.5, (-1100, 160)), 0.24, inp.outputs["Strand Width"], (-900, 160))
+    dist = M(tree, "ABSOLUTE", M(tree, "SUBTRACT", sc, center, (-800, 420)), None, (-650, 420))
+    ribbon = M(tree, "SUBTRACT", 1.0, smooth(tree, dist, M(tree, "MULTIPLY", width, 0.00, (-650, 300)), M(tree, "MULTIPLY", width, 1.00, (-650, 180)), (-500, 420), "Ribbon_Soft"), (-300, 420), label="Strand_Ribbon")
+
+    fvec = N(tree, "ShaderNodeCombineXYZ", (-900, 620))
+    L(tree, M(tree, "MULTIPLY", s, 36.0, (-1100, 680)), fvec.inputs["X"])
+    L(tree, M(tree, "ADD", M(tree, "MULTIPLY", t, 2.0, (-1100, 760)), M(tree, "MULTIPLY", wc, 0.5, (-1100, 840)), (-950, 760)), fvec.inputs["Y"])
+    fvec.inputs["Z"].default_value = 0.0
+    fiber = noise_fac(tree, fvec.outputs["Vector"], 1.0, 3.0, 0.50, 0.0, (-450, 620), "Strand_Fibres")
+    clump = noise_fac(tree, uv, inp.outputs["Clump Scale"], 5.0, 0.60, 0.35, (-500, 860), "Clump_Noise")
+    clump_s = smooth(tree, clump, 0.30, 0.78, (-300, 860), "Clump_Shape")
+
+    strand = M(tree, "MULTIPLY", ribbon, M3(tree, "MULTIPLY_ADD", clump_s, 0.22, 0.82, (-300, 700)), (100, 500), label="Strand_Shape")
+    cfac = M3(tree, "MULTIPLY_ADD", ribbon, 0.22, 0.38, (100, 980))
+    cfac = M(tree, "ADD", cfac, M(tree, "MULTIPLY", M(tree, "SUBTRACT", clump_s, 0.5, (100, 860)), 0.16, (250, 860)), (420, 980), True)
+    cfac = M(tree, "ADD", cfac, M(tree, "MULTIPLY", M(tree, "SUBTRACT", srnd, 0.5, (100, 1100)), 0.20, (250, 1100)), (420, 1080), True)
+    cfac = M(tree, "ADD", cfac, M(tree, "MULTIPLY", M(tree, "MULTIPLY", fiber, 0.05, (250, 1200)), 1.0, (400, 1200)), (560, 1080), True)
+    c_root = mix_color(tree, cfac, inp.outputs["Root Color"], inp.outputs["Tip Color"], "MIX", (700, 1000), "Root_Tip")
+    c_clump = mix_color(tree, M(tree, "MULTIPLY", clump_s, 0.18, (700, 840)), c_root, inp.outputs["Clump Color"], "MIX", (900, 1000), "Clump_Tint")
+    c_fiber = mix_color(tree, M(tree, "MULTIPLY", fiber, 0.08, (900, 840)), c_clump, inp.outputs["Tip Color"], "MIX", (1100, 1000), "Fibre_Tint")
+    sheen = smooth(tree, ribbon, 0.72, 1.0, (900, 1160), "Ribbon_Sheen")
+    c_sheen = mix_color(tree, M(tree, "MULTIPLY", sheen, 0.12, (1100, 1160)), c_fiber, inp.outputs["Highlight Color"], "MIX", (1250, 1000), "Sheen_Tint")
+    base = mix_color(tree, 1.0, c_sheen, inp.outputs["Tint"], "MULTIPLY", (1450, 1000), "Tint")
+
+    height = M(tree, "ADD", 0.37, M(tree, "MULTIPLY", strand, 0.18, (700, 520)), (900, 520), label="Fur_Height")
+    height = M(tree, "ADD", height, M(tree, "MULTIPLY", clump_s, 0.06, (900, 400)), (1100, 480))
+    height = M(tree, "ADD", height, M(tree, "MULTIPLY", fiber, 0.04, (1100, 360)), (1300, 440))
+    ao_raw = M(tree, "ADD", 0.64, M(tree, "MULTIPLY", strand, 0.30, (700, 180)), (900, 180))
+    ao_raw = M(tree, "ADD", ao_raw, M(tree, "MULTIPLY", clump_s, 0.04, (900, 60)), (1100, 140))
+    ao_raw = M(tree, "SUBTRACT", ao_raw, M(tree, "MULTIPLY", fiber, 0.03, (1100, 20)), (1300, 100))
+    ao = M(tree, "POWER", ao_raw, inp.outputs["AO Strength"], (1500, 100), True)
+    normal = bump_from_height(tree, height, inp.outputs["Normal Strength"], 0.018, (1500, -140))
+    finish_group(tree, base, height, inp.outputs["Roughness"], inp.outputs["Metallic"], normal, ao)
+
+
+def build_feather():
+    tree = generator_shell(
+        "SDS_Gen_Feather",
+        "Bird plumage flow: soft 45-degree barbs with irregular phase, thin sheen ridges and broad feather patches; "
+        "one generator drives the blue/orange/white palettes.",
+    )
+    add_float = v1.add_float
+    add_color = v1.add_color
+    add_float(tree, "Barb Scale", 38.0, 8.0, 160.0, "Barb frequency across the feather flow.")
+    add_float(tree, "Patch Scale", 7.0, 1.0, 40.0, "Broad plumage patch frequency.")
+    add_float(tree, "Distortion", 0.30, 0.0, 1.2, "Barb wobble and irregular spacing.")
+    add_color(tree, "Color A", (0.0709, 0.1069, 0.4723, 1.0), "Deep feather colour.")
+    add_color(tree, "Color B", (0.2851, 0.3660, 0.9873, 1.0), "Lit feather colour.")
+    add_color(tree, "Color C", (0.0991, 0.1417, 0.5500, 1.0), "Rachis / shadow.")
+
+    inp = N(tree, "NodeGroupInput", (-3000, 0))
+    uv = apply_uv(tree, inp)
+    sep = N(tree, "ShaderNodeSeparateXYZ", (-2600, 240))
+    L(tree, uv, sep.inputs["Vector"])
+    u = sep.outputs["X"]
+    v = sep.outputs["Y"]
+    ca = math.cos(math.radians(45.0))
+    sa = math.sin(math.radians(45.0))
+    rx = M(tree, "SUBTRACT", M(tree, "MULTIPLY", u, ca, (-2300, 340)), M(tree, "MULTIPLY", v, sa, (-2300, 220)), (-2100, 300), label="Barb_Across")
+    ry = M(tree, "ADD", M(tree, "MULTIPLY", u, sa, (-2300, 460)), M(tree, "MULTIPLY", v, ca, (-2300, 580)), (-2100, 500), label="Barb_Along")
+    warp = noise_fac(tree, uv, 2.4, 4.0, 0.58, 0.25, (-2500, 760), "Barb_Phase_Warp")
+    warp2 = noise_fac(tree, uv, 6.0, 3.0, 0.50, 0.10, (-2500, 900), "Barb_Width_Warp")
+    wc = M(tree, "SUBTRACT", warp, 0.5, (-2300, 760))
+    wc2 = M(tree, "SUBTRACT", warp2, 0.5, (-2300, 900))
+    rx = M(tree, "ADD", rx, M(tree, "MULTIPLY", wc, M(tree, "MULTIPLY", inp.outputs["Distortion"], 0.30, (-2100, 760)), (-1900, 760)), (-1700, 300))
+    ry = M(tree, "ADD", ry, M(tree, "MULTIPLY", wc2, M(tree, "MULTIPLY", inp.outputs["Distortion"], 0.20, (-2100, 900)), (-1900, 900)), (-1700, 500))
+
+    s = M(tree, "MULTIPLY", rx, inp.outputs["Barb Scale"], (-1500, 340), label="Barb_Coordinate")
+    sc = M(tree, "FRACT", s, None, (-1300, 700))
+    sid = M(tree, "FLOOR", s, None, (-1300, 640))
+    sid_comb = N(tree, "ShaderNodeCombineXYZ", (-1150, 640))
+    L(tree, sid, sid_comb.inputs["X"])
+    L(tree, inp.outputs["Seed"], sid_comb.inputs["Y"])
+    srnd = white_noise(tree, sid_comb.outputs["Vector"], (-1000, 640), "Barb_Random")
+    srnd2 = white_noise(tree, sid_comb.outputs["Vector"], (-1000, 560), "Barb_Random_B", w=7.7)
+    center = M3(tree, "MULTIPLY_ADD", M(tree, "SUBTRACT", srnd, 0.5, (-850, 640)), 0.24, 0.5, (-700, 640))
+    width = M3(tree, "MULTIPLY_ADD", M(tree, "SUBTRACT", srnd2, 0.5, (-850, 560)), 0.30, 0.48, (-700, 560))
+    bdist = M(tree, "ABSOLUTE", M(tree, "SUBTRACT", sc, center, (-550, 700)), None, (-400, 700))
+    barb = M(tree, "SUBTRACT", 1.0, smooth(tree, bdist, M(tree, "MULTIPLY", width, 0.00, (-400, 600)), M(tree, "MULTIPLY", width, 1.00, (-400, 520)), (-250, 700), "Barb_Soft"), (-50, 700), label="Barb_Profile")
+    ridge = M(tree, "SUBTRACT", 1.0, smooth(tree, bdist, 0.015, 0.10, (-250, 560), "Sheen_Ridge"), (-50, 560), label="Barb_Sheen")
+
+    patch = noise_fac(tree, uv, inp.outputs["Patch Scale"], 4.0, 0.55, 0.30, (-1500, 980), "Plumage_Patch")
+    patch_s = smooth(tree, patch, 0.28, 0.72, (-1300, 980), "Patch_Select")
+    fine_vec = N(tree, "ShaderNodeCombineXYZ", (-1500, 1140))
+    L(tree, M3(tree, "MULTIPLY_ADD", rx, 34.0, M(tree, "MULTIPLY", wc, 0.7, (-1900, 1140)), (-1700, 1140)), fine_vec.inputs["X"])
+    L(tree, M(tree, "MULTIPLY", ry, 2.4, (-1700, 1080)), fine_vec.inputs["Y"])
+    fine_vec.inputs["Z"].default_value = 0.0
+    fine = noise_fac(tree, fine_vec.outputs["Vector"], 1.0, 3.0, 0.50, 0.0, (-1300, 1140), "Fine_Plumage")
+
+    cfac = M(tree, "ADD", M(tree, "MULTIPLY", barb, 0.22, (-550, 980)), 0.32, (-350, 980))
+    cfac = M(tree, "ADD", cfac, M(tree, "MULTIPLY", M(tree, "SUBTRACT", srnd, 0.5, (-550, 900)), 0.18, (-400, 900)), (-250, 980), True)
+    cfac = M(tree, "ADD", cfac, M(tree, "MULTIPLY", ridge, 0.06, (-350, 860)), (-150, 980), True)
+    cfac = M(tree, "ADD", cfac, M(tree, "MULTIPLY", M(tree, "SUBTRACT", patch_s, 0.5, (-350, 1120)), 0.18, (-200, 1120)), (0, 980), True)
+    cfac = M(tree, "ADD", cfac, M(tree, "MULTIPLY", M(tree, "SUBTRACT", fine, 0.5, (-150, 1240)), 0.07, (0, 1240)), (150, 980), True)
+    c_ab = mix_color(tree, cfac, inp.outputs["Color A"], inp.outputs["Color B"], "MIX", (350, 980), "Feather_Palette")
+    c_sh = mix_color(tree, M(tree, "MULTIPLY", M(tree, "SUBTRACT", 1.0, cfac, (350, 840)), 0.10, (500, 840)), c_ab, inp.outputs["Color C"], "MIX", (550, 980), "Feather_Shadow")
+    c_sheen = mix_color(tree, M(tree, "MULTIPLY", ridge, 0.08, (550, 1120)), c_sh, inp.outputs["Color B"], "MIX", (750, 980), "Sheen_Colour")
+    base = mix_color(tree, 1.0, c_sheen, inp.outputs["Tint"], "MULTIPLY", (950, 980), "Tint")
+
+    height = M(tree, "ADD", 0.47, M(tree, "MULTIPLY", barb, 0.04, (350, 620)), (550, 620), label="Feather_Height")
+    height = M(tree, "ADD", height, M(tree, "MULTIPLY", ridge, 0.03, (550, 500)), (750, 580))
+    height = M(tree, "ADD", height, M(tree, "MULTIPLY", patch_s, 0.02, (750, 380)), (950, 540))
+    ao_raw = M(tree, "ADD", 0.92, M(tree, "MULTIPLY", patch_s, 0.05, (550, 260)), (750, 260))
+    ao_raw = M(tree, "SUBTRACT", ao_raw, M(tree, "MULTIPLY", M(tree, "SUBTRACT", 1.0, barb, (550, 140)), 0.035, (700, 140)), (950, 220))
+    ao = M(tree, "POWER", ao_raw, inp.outputs["AO Strength"], (1100, 220), True)
+    normal = bump_from_height(tree, height, inp.outputs["Normal Strength"], 0.010, (1100, 0))
+    finish_group(tree, base, height, inp.outputs["Roughness"], inp.outputs["Metallic"], normal, ao)
+
+
+
+
+MATERIALS = [
+    {
+        "name": "SDS_P_BlueBrick",
+        "label": "BlueBrick",
+        "group": "SDS_Gen_Brick",
+        "source": "C:/Programs/Adobe/SDS/BlueBrick/BlueBrick.sbs",
+        "params": {
+            "Columns": 9.0, "Rows": 30.0, "Mortar Width": 0.02, "Bevel Width": 0.10,
+            "Variation": 0.60, "Seed": 7.0, "Roughness": 0.84, "Metallic": 0.0,
+            "Normal Strength": 0.35, "AO Strength": 1.0,
+            "Color A": (0.3013, 0.2597, 0.2215, 1.0),
+            "Color B": (0.2736, 0.2356, 0.2011, 1.0),
+            "Color C": (0.2438, 0.2087, 0.1778, 1.0),
+            "Color D": (0.3730, 0.3247, 0.2762, 1.0),
+            "Mortar Color": (0.1600, 0.1450, 0.1250, 1.0),
+            "Tint": (1.0, 1.0, 1.0, 1.0),
+        },
+        "swatch": (0.3013, 0.2597, 0.2215, 1.0),
+    },
+    {
+        "name": "SDS_P_WoodSquareFloor",
+        "label": "WoodSquareFloor",
+        "group": "SDS_Gen_WoodPlanks",
+        "source": "C:/Programs/Adobe/SDS/WoodSquareFloor/WoodSquareFloor.sbs",
+        "params": {
+            "Central Size": 0.50, "Ring Spacing": 0.075, "Plank Rows": 10.0, "Gap Width": 0.0015, "Bevel Width": 0.007,
+            "Grain Scale": 1.0, "Variation": 0.50, "Seed": 3.0,
+            "Roughness": 0.35, "Metallic": 0.0, "Normal Strength": 0.20, "AO Strength": 1.0,
+            "Color A": (0.2235, 0.1139, 0.0619, 1.0),
+            "Color B": (0.2679, 0.1436, 0.0830, 1.0),
+            "Color C": (0.1965, 0.0991, 0.0528, 1.0),
+            "Highlight Color": (0.3670, 0.2140, 0.1360, 1.0),
+            "Seam Color": (0.0550, 0.0310, 0.0180, 1.0),
+            "Tint": (1.0, 1.0, 1.0, 1.0),
+        },
+        "swatch": (0.2235, 0.1139, 0.0619, 1.0),
+    },
+    {
+        "name": "SDS_P_BlanksInRow_A",
+        "label": "BlanksInRow A",
+        "group": "SDS_Gen_Blanks",
+        "source": "C:/Programs/Adobe/SDS/BlanksInRow/BlanksInRow.sbs (basecolor)",
+        "params": {
+            "Panel Rows": 10.0, "Gap Width": 0.0015, "Bevel Width": 0.007, "Cloud Scale": 2.1,
+            "Variation": 0.75, "Seed": 1.0, "Roughness": 0.35, "Metallic": 0.0,
+            "Normal Strength": 0.10, "AO Strength": 1.0,
+            "Color A": (0.6409, 0.3333, 0.2490, 1.0),
+            "Color B": (0.8493, 0.4736, 0.3693, 1.0),
+            "Color C": (0.9941, 0.7371, 0.6032, 1.0),
+            "Stain Color": (0.2153, 0.1031, 0.0748, 1.0),
+            "Tint": (1.0, 1.0, 1.0, 1.0),
+        },
+        "swatch": (0.8493, 0.4736, 0.3693, 1.0),
+    },
+    {
+        "name": "SDS_P_BlanksInRow_B",
+        "label": "BlanksInRow B",
+        "group": "SDS_Gen_Blanks",
+        "source": "C:/Programs/Adobe/SDS/BlanksInRow/BlanksInRow.sbs (basecolor2)",
+        "params": {
+            "Panel Rows": 10.0, "Gap Width": 0.0015, "Bevel Width": 0.007, "Cloud Scale": 2.1,
+            "Variation": 0.70, "Seed": 2.0, "Roughness": 0.35, "Metallic": 0.0,
+            "Normal Strength": 0.10, "AO Strength": 1.0,
+            "Color A": (0.7326, 0.6071, 0.3586, 1.0),
+            "Color B": (0.9248, 0.7843, 0.4972, 1.0),
+            "Color C": (0.9939, 0.8998, 0.6050, 1.0),
+            "Stain Color": (0.2275, 0.1826, 0.0996, 1.0),
+            "Tint": (1.0, 1.0, 1.0, 1.0),
+        },
+        "swatch": (0.9248, 0.7843, 0.4972, 1.0),
+    },
+    {
+        "name": "SDS_P_Fur",
+        "label": "Fur",
+        "group": "SDS_Gen_Fur",
+        "source": "C:/Programs/Adobe/SDS/Fur/Fur.sbs",
+        "params": {
+            "Strands": 44.0, "Strand Width": 0.30,
+            "Clump Scale": 5.0, "Distortion": 0.28, "Variation": 0.50, "Seed": 5.0,
+            "Roughness": 0.612, "Metallic": 0.0, "Normal Strength": 0.18, "AO Strength": 1.0,
+            "Root Color": (0.5343, 0.1683, 0.0968, 1.0),
+            "Tip Color": (0.8868, 0.3577, 0.2076, 1.0),
+            "Clump Color": (0.6008, 0.2052, 0.1194, 1.0),
+            "Highlight Color": (0.9939, 0.4567, 0.2646, 1.0),
+            "Tint": (1.0, 1.0, 1.0, 1.0),
+        },
+        "swatch": (0.6008, 0.2052, 0.1194, 1.0),
+    },
+    {
+        "name": "SDS_P_Bird_Blue",
+        "label": "Bird Blue",
+        "group": "SDS_Gen_Feather",
+        "source": "C:/Programs/Adobe/SDS/Bird/Blue/Blue_basecolor.png",
+        "params": {
+            "Barb Scale": 38.0, "Patch Scale": 5.0, "Distortion": 0.30,
+            "Variation": 0.55, "Seed": 2.0, "Roughness": 0.48, "Metallic": 0.0,
+            "Normal Strength": 0.20, "AO Strength": 0.9,
+            "Color A": (0.0709, 0.1069, 0.4723, 1.0),
+            "Color B": (0.2851, 0.3660, 0.9873, 1.0),
+            "Color C": (0.0991, 0.1417, 0.5500, 1.0),
+            "Tint": (1.0, 1.0, 1.0, 1.0),
+        },
+        "swatch": (0.1276, 0.1767, 0.6311, 1.0),
+    },
+    {
+        "name": "SDS_P_Bird_Orange",
+        "label": "Bird Orange",
+        "group": "SDS_Gen_Feather",
+        "source": "C:/Programs/Adobe/SDS/Bird/Orange/Orange_basecolor.png",
+        "params": {
+            "Barb Scale": 38.0, "Patch Scale": 5.0, "Distortion": 0.30,
+            "Variation": 0.55, "Seed": 2.0, "Roughness": 0.48, "Metallic": 0.0,
+            "Normal Strength": 0.20, "AO Strength": 0.9,
+            "Color A": (0.4735, 0.2143, 0.0714, 1.0),
+            "Color B": (0.9884, 0.5976, 0.2862, 1.0),
+            "Color C": (0.5523, 0.2653, 0.0999, 1.0),
+            "Tint": (1.0, 1.0, 1.0, 1.0),
+        },
+        "swatch": (0.6339, 0.3168, 0.1286, 1.0),
+    },
+    {
+        "name": "SDS_P_Bird_White",
+        "label": "Bird White",
+        "group": "SDS_Gen_Feather",
+        "source": "C:/Programs/Adobe/SDS/Bird/White/White_basecolor.png",
+        "params": {
+            "Barb Scale": 38.0, "Patch Scale": 5.0, "Distortion": 0.30,
+            "Variation": 0.55, "Seed": 2.0, "Roughness": 0.48, "Metallic": 0.0,
+            "Normal Strength": 0.20, "AO Strength": 0.9,
+            "Color A": (0.4695, 0.4549, 0.3179, 1.0),
+            "Color B": (0.9817, 0.9549, 0.6862, 1.0),
+            "Color C": (0.6297, 0.6048, 0.4185, 1.0),
+            "Tint": (1.0, 1.0, 1.0, 1.0),
+        },
+        "swatch": (0.6297, 0.6048, 0.4185, 1.0),
+    },
+]
+
+
+# --------------------------------------------------------------------------
+# materials, preview, report
+# --------------------------------------------------------------------------
+
+make_material = v1.make_material
+
+
+def make_preview(materials):
+    scene = bpy.context.scene
+    scene.name = "SDS_Procedural_Preview"
+    for ob in list(scene.objects):
+        bpy.data.objects.remove(ob, do_unlink=True)
+
+    world = bpy.data.worlds.new("SDS_Procedural_World")
+    world.use_nodes = True
+    background = world.node_tree.nodes.get("Background")
+    background.inputs["Color"].default_value = (0.018, 0.020, 0.024, 1.0)
+    background.inputs["Strength"].default_value = 0.30
+    scene.world = world
+
+    backdrop_mesh = bpy.data.meshes.new("SDS_Procedural_Backdrop_Mesh")
+    backdrop_mesh.from_pydata([(-9, 0.45, -5.2), (9, 0.45, -5.2), (9, 0.45, 5.2), (-9, 0.45, 5.2)], [], [(0, 1, 2, 3)])
+    backdrop = bpy.data.objects.new("SDS_Procedural_Backdrop", backdrop_mesh)
+    scene.collection.objects.link(backdrop)
+    backdrop_mat = bpy.data.materials.new("SDS_Procedural_Backdrop_Material")
+    backdrop_mat.use_nodes = True
+    bp = backdrop_mat.node_tree.nodes.get("Principled BSDF")
+    bp.inputs["Base Color"].default_value = (0.012, 0.013, 0.016, 1.0)
+    bp.inputs["Roughness"].default_value = 0.92
+    backdrop_mesh.materials.append(backdrop_mat)
+
+    frame_mat = bpy.data.materials.new("SDS_Procedural_Frame_Material")
+    frame_mat.use_nodes = True
+    fp = frame_mat.node_tree.nodes.get("Principled BSDF")
+    fp.inputs["Base Color"].default_value = (0.028, 0.030, 0.034, 1.0)
+    fp.inputs["Roughness"].default_value = 0.80
+
+    label_mat = bpy.data.materials.new("SDS_Procedural_Label_Material")
+    label_mat.use_nodes = True
+    label_mat.node_tree.nodes.clear()
+    emission = N(label_mat.node_tree, "ShaderNodeEmission", (0, 0))
+    emission.inputs["Color"].default_value = (0.86, 0.89, 0.94, 1.0)
+    emission.inputs["Strength"].default_value = 1.25
+    label_out = N(label_mat.node_tree, "ShaderNodeOutputMaterial", (250, 0))
+    L(label_mat.node_tree, emission.outputs[0], label_out.inputs["Surface"])
+
+    tile = 2.44
+    gap_x = 0.18
+    gap_y = 0.48
+    step_x = tile + gap_x
+    step_y = tile + gap_y
+    for index, (definition, material) in enumerate(materials):
+        column = index % 4
+        row = index // 4
+        x = (column - 1.5) * step_x
+        z = (0.5 - row) * step_y + 0.10
+
+        frame_mesh = bpy.data.meshes.new("FRAME_MESH_" + definition["name"])
+        pad = tile * 0.5 + 0.035
+        frame_mesh.from_pydata([(x - pad, 0.06, z - pad), (x + pad, 0.06, z - pad), (x + pad, 0.06, z + pad), (x - pad, 0.06, z + pad)], [], [(0, 1, 2, 3)])
+        frame_obj = bpy.data.objects.new("FRAME_PLANE_" + definition["name"], frame_mesh)
+        scene.collection.objects.link(frame_obj)
+        frame_mesh.materials.append(frame_mat)
+
+        bpy.ops.mesh.primitive_plane_add(size=1.0, location=(x, 0.0, z), rotation=(math.pi / 2, 0.0, 0.0))
+        panel = bpy.context.object
+        panel.name = "PROC_" + definition["name"]
+        panel.scale = (tile, tile, 1.0)
+        panel.data.materials.append(material)
+
+        curve = bpy.data.curves.new("LABEL_" + definition["name"], type="FONT")
+        curve.body = definition["label"]
+        curve.align_x = "CENTER"
+        curve.align_y = "CENTER"
+        curve.size = 0.145
+        label = bpy.data.objects.new("LABEL_" + definition["name"], curve)
+        label.location = (x, -0.02, z - tile * 0.5 - 0.20)
+        label.rotation_euler = (math.pi / 2, 0.0, 0.0)
+        label.data.materials.append(label_mat)
+        scene.collection.objects.link(label)
+
+    camera_data = bpy.data.cameras.new("SDS_Procedural_Camera")
+    camera_data.type = "ORTHO"
+    camera_data.ortho_scale = 11.55
+    camera = bpy.data.objects.new("SDS_Procedural_Camera", camera_data)
+    camera.location = (0.0, -12.0, 0.10)
+    camera.rotation_euler = (math.pi / 2, 0.0, 0.0)
+    scene.collection.objects.link(camera)
+    scene.camera = camera
+
+    for name, location, energy, size in (
+        ("SDS_Procedural_Key", (-4.2, -6.4, 4.6), 430.0, 5.0),
+        ("SDS_Procedural_Fill", (4.4, -6.4, 3.2), 320.0, 5.0),
+        ("SDS_Procedural_Low", (0.0, -6.6, -3.8), 210.0, 4.0),
+    ):
+        light_data = bpy.data.lights.new(name, "AREA")
+        light_data.energy = energy
+        light_data.shape = "DISK"
+        light_data.size = size
+        light = bpy.data.objects.new(name, light_data)
+        light.location = location
+        light.rotation_euler = (Vector((0.0, 0.0, 0.0)) - light.location).to_track_quat("-Z", "Y").to_euler()
+        scene.collection.objects.link(light)
+
+    try:
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
+    except TypeError:
+        scene.render.engine = "BLENDER_EEVEE"
+    scene.render.resolution_x = 2000
+    scene.render.resolution_y = 1200
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGB"
+    scene.render.film_transparent = False
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "None"
+    scene.view_settings.exposure = 0.0
+    scene.view_settings.gamma = 1.0
+    scene.render.filepath = str(PREVIEWS / "SDS-Procedural-v2.png")
+
+
+def write_readme(manifest):
+    lines = [
+        "# SDS-Procedural-v2",
+        "",
+        "仿照 `C:\\Programs\\Adobe\\SDS` 中 Substance Designer 节点组的输出流程，重建的 Blender 程序化材质库。",
+        "这里复刻的是**节点组生成六通道材质的过程**：图案生成或平铺 -> 倒角与模糊 -> 色层与磨损 -> 高度、法线、粗糙度、AO。SDS 导出的贴图只作为对照参考。",
+        "",
+        "## 流程",
+        "",
+        "每个 `SDS_Gen_*` 节点组都输出六条通道：",
+        "",
+        "- `BaseColor`：图案底色 + 分层颜色变化 + 污渍或磨损。",
+        "- `Height`：图案高度、倒角、缝隙和细噪声。",
+        "- `Roughness`：基础粗糙度叠加图案与污渍变化。",
+        "- `Metallic`：来自 SDS 图的常量为 0。",
+        "- `Normal`：由 `Height` 经 Bump 生成。",
+        "- `AO`：由缝隙、倒角和凹陷生成的腔体遮罩。",
+        "",
+        "材质外壳把 `BaseColor x AO` 接到 Principled BSDF，并接上 `Roughness`、`Metallic`、`Normal`。",
+        "",
+        "## 对应关系",
+        "",
+        "| Blender 节点组 | SDS 图 | 主要阶段 |",
+        "|---|---|---|",
+        "| `SDS_Gen_Brick` | BlueBrick.sbs | 9x30 错缝砖 tile_generator -> 缝隙与倒角 -> 砖面色层 -> 粗中细噪声 -> 高度/AO/法线 |",
+        "| `SDS_Gen_WoodPlanks` | WoodSquareFloor.sbs | 1x4 板条 tile_generator -> 缝隙与倒角 -> 拉伸木纹与年轮 -> 木材色层 -> 高度/AO/法线 |",
+        "| `SDS_Gen_Blanks` | BlanksInRow.sbs | 单张面板（tile_generator x=1）-> 边框倒角 -> 横向色带 -> 污渍 -> 高度/AO/法线 |",
+        "| `SDS_Gen_Fur` | Fur.sbs | 毛束波形 -> 倒角 -> 方向扰动 -> 20x40 tile_sampler -> 根部/梢部/毛簇色 -> HBAO 语义的 AO |",
+        "| `SDS_Gen_Feather` | Bird/*_basecolor | 羽片 cell -> 羽枝波形与羽轴阴影 -> 三套配色 -> 高度/AO/法线 |",
+        "",
+        "## 使用",
+        "",
+        "八个材质共享五个生成器。生成器暴露 `Scale`、`Rotation`、`Variation`、`Seed`、`Roughness`、`Metallic`、`Normal Strength`、`AO Strength`、`Tint`，以及各自的图案参数。",
+        "`Seed` 控制每块砖、每块板或每个毛束单元的随机差异；`Variation` 控制污渍和颜色层的强度。",
+        "",
+        "## 与 SDS 的差异",
+        "",
+        "SDS 图使用了 Bevel、Blur HQ、Slope Blur、HBAO、Curvature Smooth 等库节点，其中 HBAO、Curvature 和 Slope Blur 依赖多点邻域采样。",
+        "本版用 Blender 的图案边距、腔体遮罩和 Bump 复现同一段输出语义。它是可编辑的程序化重建，不是逐像素克隆；原始导出的贴图基准仍在 `SDS-Restoration-v1`。",
+        "",
+        "## 文件",
+        "",
+        "- `SDS-Procedural-v2.blend`：材质库、五个生成器和 4x2 预览场景。",
+        "- `previews/SDS-Procedural-v2.png`：预览渲染。",
+        "- `reports/build.json`：材质、参数和节点组统计。",
+        "- `reports/graphs/`：从 `.sbs` 解析出的原始节点图。",
+        "- `reports/palette.json`：从 SDS 导出图提取的线性色板。",
+        "- `recovery/`：与正式文件哈希一致的恢复副本。",
+        "",
+        "## 来源",
+        "",
+        f"- SDS 根目录：`{manifest['source_root']}`",
+        f"- 构建时间：`{manifest['created']}`",
+        f"- Blender：`{manifest['blender']}`",
+        "",
+        "SDS 源目录只读；未使用 `261018-PCG-Plants` 或 `261006-PCG` 的材质与 PCG 资源。",
+    ]
+    (OUT / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def main():
+    ensure_dirs()
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.preferences.filepaths.save_version = 0
+
+    build_brick()
+    build_wood()
+    build_blanks()
+    build_fur()
+    build_feather()
+
+    materials = [(definition, make_material(definition)) for definition in MATERIALS]
+    make_preview(materials)
+
+    probe = "\n".join([
+        "SDS-Procedural-v2",
+        "Procedural reconstruction of the SDS node-group output flow.",
+        "Generators: " + ", ".join(sorted(g.name for g in bpy.data.node_groups)),
+        "Materials: " + ", ".join(d["name"] for d, _ in materials),
+    ])
+    bpy.data.texts.new("SDS_Procedural_README").write(probe)
+
+    bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_PATH), compress=True)
+    bpy.ops.file.make_paths_relative()
+    bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_PATH), compress=True)
+
+    main_hash = hashlib_sha256(BLEND_PATH)
+    recovery_blend = RECOVERY / BLEND_PATH.name
+    shutil_copy(BLEND_PATH, recovery_blend)
+    if hashlib_sha256(recovery_blend) != main_hash:
+        raise RuntimeError("Recovery copy hash mismatch")
+
+    manifest = {
+        "schema": "lab-b.sds-procedural.v2",
+        "created": _now(),
+        "source_root": "C:\\Programs\\Adobe\\SDS",
+        "output_blend": str(BLEND_PATH),
+        "blender": bpy.app.version_string,
+        "materials": [
+            {
+                "name": definition["name"],
+                "generator": definition["group"],
+                "source": definition["source"],
+                "params": definition["params"],
+                "node_count": len(bpy.data.node_groups[definition["group"]].nodes),
+            }
+            for definition, _ in materials
+        ],
+        "generators": {
+            group.name: {
+                "nodes": len(group.nodes),
+                "inputs": [s.name for s in group.interface.items_tree if s.item_type == "SOCKET" and s.in_out == "INPUT"],
+                "outputs": [s.name for s in group.interface.items_tree if s.item_type == "SOCKET" and s.in_out == "OUTPUT"],
+            }
+            for group in bpy.data.node_groups
+            if group.name.startswith("SDS_Gen_")
+        },
+        "recovery": {"path": str(recovery_blend), "sha256": hashlib_sha256(recovery_blend)},
+        "notes": [
+            "Procedural reconstruction of the SDS node-graph output flow.",
+            "No image textures are used by the procedural generators.",
+            "SDS-Restoration-v1 remains the baked reference for A/B.",
+        ],
+    }
+    (REPORTS / "build.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    v1_reports = PROJECT / "Data" / "261018-PCG-Textures" / "SDS-Procedural-v1" / "reports"
+    v1_graphs = PROJECT / "Data" / "261018-PCG-Textures" / "SDS-Restoration-v1" / "reports" / "graphs"
+    graphs = REPORTS / "graphs"
+    graphs.mkdir(parents=True, exist_ok=True)
+    if v1_graphs.is_dir():
+        for source in v1_graphs.glob("*.json"):
+            shutil_copy(source, graphs / source.name)
+    for name in ("palette.json", "ab_compare.json"):
+        source = v1_reports / name
+        if source.is_file():
+            shutil_copy(source, REPORTS / name)
+
+    write_readme(manifest)
+    print("__SDS_PROCEDURAL_V2_BUILT__", BLEND_PATH, flush=True)
+
+
+def hashlib_sha256(path: Path) -> str:
+    import hashlib
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def shutil_copy(source: Path, target: Path) -> None:
+    import shutil
+    shutil.copy2(source, target)
+
+
+def _now() -> str:
+    import datetime
+    return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+if __name__ == "__main__":
+    main()
+

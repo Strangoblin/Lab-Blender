@@ -1,0 +1,7 @@
+{
+  "schema": "pcg-plants.experiment-builder-archive.v1",
+  "builder": "build_bezier_cone.py",
+  "sha256": "7c7db9a4cdaf155287a6452c6aa0b81e768dc43a1aa0f9c4304e123b35526675",
+  "receipt": "Data/261018-PCG-Plants/experiments/bezier-cone-v1/reports/build-PCG-Bezier-Cone-Experiment-v1.json",
+  "reason": "Exact v1 builder before camera-matrix evidence synchronization; geometry unchanged."
+}
