@@ -1,38 +1,29 @@
 # ToonHair · 程序化发型
 
-[正式文件 ToonHair.blend](../ToonHair.blend) · [编辑](workflow/README.md) · [节点](memory/README.md) · [验证](output/README.md) · [参考来源](reference/README.md)
+**[打开 ToonHair-Editable.blend](output/ToonHair-Editable.blend)** · Blender 5.2 LTS · [编辑与重建](workflow/README.md) · [节点说明](memory/README.md) · [验收](output/README.md) · [参考研究](reference/README.md)
 
-后续直接更新 ToonHair.blend。原 A/B 场景已升为正式文件。上排 Pelica，下排 Chen，每行依次为 REF 原资产、A 基础扫掠、B 独立束与合纵束。每组仍由两个曲线物体与独立原网格组成。
+在 **Hair** 工作区比较两套由贝塞尔曲线驱动的发型。左列 A 使用基础扫掠，右列 B 提供逐束截面、合纵开缝、流向控制和分层避让。每个案例只有两个曲线物体。用 F12 查看正面，切换到 Geometry Nodes 查看修改器节点。
 
-B 列按原资产重新生成两套发型。Chen 有 44 根刘海和 28 根双马尾引导线，Pelica 有 35 根刘海和 47 根长发引导线，另保留各区主流线。每套仍只用两个曲线物体。后续继续按[内、中、外层逐步铺设曲线](workflow/README.md#layering)。
+| 位置 | 案例 | B 前刘海 | B 长束 |
+| --- | --- | ---: | ---: |
+| 上排 | Pelica | 35 根 | 长发 47 根 |
+| 下排 | Chen | 44 根 | 双马尾 28 根 |
 
-![侧面近景，左为原资产，中为上版 B，右为当前 B](output/Rebuild/Side.png)
+数量不含主流线。场景保留 8 个曲线物体和 6 个可编辑截面。公开版未包含 REF、头模、普通头发、鬓底和耳羽，Chen 后脑等区域因此留空。发型与自备头模装配时应重新检查碰撞。
 
-[反侧](output/Rebuild/Reverse.png) · [正面](output/Rebuild/Front.png) · [整头](output/Rebuild/ToonHair-AB.png) · [分层](output/Rebuild/ToonHair-AB-Layers.png) · [发区](output/Rebuild/ToonHair-AB-Regions.png) · [七视角验收与局限](output/Rebuild/README.md)
+## 先试三处编辑
 
-打开后按 Tab，预选 Chen 右列前刘海的第 3 组。五条曲线共用发根，点属性「分离」控制四条缝。第 4 组为三束。[查看开缝](output/Rebuild/ToonHair-Joins.png)
+1. 默认选中 Chen 的 B 前刘海。按 Tab 编辑预选的五条合纵曲线。将活动点属性「分离」设为 0，观察五束如何共边，再撤销恢复开缝。
+2. 选择一根独立束。移动贝塞尔点改变走向，用手柄间距和「束控色」R 调整宽度，G 控制扁平度，倾斜控制截面方向。
+3. 在 B 前刘海的自定义属性中，依次把「显示层级」设为 1、2、3。每层都从正面和两侧检查已生成的表面。粗束先排路径，细束再用局部避让微调。
 
-## 历史文件
+## 目录
 
-[重建前](reference/ToonHair-BeforeRebuild.blend) · [重排前](reference/ToonHair-BeforeAvoidance.blend) · [分层避让记录](output/README.md)
-
-[合纵迁移前](reference/ToonHair-AB-BeforeJoin.blend) · [合并曲线物体前](reference/ToonHair-AB-BeforeCompact.blend) · [初版单束原型](reference/ToonHair-Prototype.blend)
-
-## 单束实验与初版整头
-
-[打开初版原型](reference/ToonHair-Prototype.blend) · [编辑与复查](workflow/README.md) · [节点设计](memory/README.md) · [参考来源](reference/README.md) · [验证记录](output/README.md)
-
-![刘海、鬓发、后发与独立发束](output/ToonHair-Views.png)
-
-打开后进入 **Hair**，默认选中 **ToonHair · 刘海**。按 Tab 编辑引导线。切到 **Geometry Nodes** 可查看共用的 `ToonHair · 曲线发型`，在节点编辑器按 Home 看全图。F12 输出[造型预览](output/ToonHair-Preview.png)。
-
-| 想调整的内容 | 操作 |
+| 位置 | 内容 |
 | --- | --- |
-| 先试一束 | 展开集合 02，打开 `单束 · S 弯` 的眼睛，选中并按小键盘 . 聚焦 |
-| 走向与粗细 | 移动贝塞尔控制点和手柄。左右手柄端点越远，基础宽度越大。倾斜可转动截面 |
-| 只改变宽度倍率或扁平度 | 编辑点域颜色 `束控色`。R 为宽度倍率的输入，0.5 为原宽。G 越大越扁 |
-| 更换截面 | 展开集合 03，显示 `截面 · 偏脊叶形`。进入编辑模式，从顶视图调整 XY 闭合边环 |
-| 比较局部融合 | 在刘海修改器切换 **局部并集**。默认前两束 B 为 1，交叠处融合，分开的梢端保留 |
-| 查看内层 | 隐藏 `内层 · 发根衬底` 或集合 04 的静态头模 |
+| [workflow](workflow/README.md) | 公开版的重建、验证和视图脚本，另存早期实验代码 |
+| [memory](memory/README.md) | 扫掠、共边、截面控制与分层避让 |
+| [output](output/README.md) | 公开版文件、验证结果、[七视角研究数据](output/Rebuild/README.md)和[宽发梢测试](output/Fringe-Study/README.md) |
+| [reference](reference/README.md) | 六个参考样本的观察、测量口径与来源说明 |
 
-发型按刘海、鬓发、后发、游丝分成四个曲线对象，合计 34 根引导线。独立样件和发型共用截面，修改截面会同时影响两者。需要单独试形时，复制截面并在样件修改器里指定副本。
+本地工作文件仍为 `Data/261206-Toon/ToonHair.blend`。本地研究场景、原型、历史备份和对照图片不随此版发布。下级文档中用代码样式标出的本地文件名供归档定位。

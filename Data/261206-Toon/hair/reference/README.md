@@ -1,18 +1,20 @@
-﻿# 参考来源
+# 参考来源
 
-- [PCG-Plants-Prototype.blend](../../../261006-PCG/plants/output/PCG-Plants-Prototype.blend) 的 `Curve to Mesh` 先提取手柄间距，再混合折线度、扫掠和赋材质。ToonHair 只追加并复制其中的 `曲线 · 手柄半径提取`，其余逻辑在发型文件内新建。
-- [ToonBody.blend](../../ToonBody.blend) 提供标准女头模的静态顶点、面和材质分区。副本以简化色块显示，对齐脸部重合顶点以减少中线接缝。未导入身体、绑定、贴图或原着色网络。对外分发前参阅[头脸来源与使用范围](../../face/reference/README.md)。
+[公开版](../output/ToonHair-Editable.blend) 使用引导曲线和几何节点生成发束。下文记录本地研究过程，原始发型、静态头脸、非曲线发域、样本和预览图不随公开版提供。
+
+- `../../../261006-PCG/plants/output/PCG-Plants-Prototype.blend` 的 `Curve to Mesh` 先提取手柄间距，再混合折线度、扫掠和赋材质。ToonHair 只追加并复制其中的 `曲线 · 手柄半径提取`，其余逻辑在发型文件内新建。
+- `../../ToonBody.blend` 提供标准女头模的静态顶点、面和材质分区。副本以简化色块显示，对齐脸部重合顶点以减少中线接缝。未导入身体、绑定、贴图或原着色网络。对外分发前参阅头脸来源与使用范围 `../../face/reference/README.md`。
 - 发型引导曲线、14 点截面和衬底在本工作区生成。打开工作文件不需要参考文件。重建初版时才需要上述两份源文件。
 
 ---
 
-# 发型网格对照与优化清单 · 2026-12-19
+## 发型网格对照与优化清单 · 2026-12-19
 
-[打开本地网格对照](ToonHair-MeshStudy.blend) · [灰模全览](MeshStudy-overview.png) · [头顶与刘海分区](MeshStudy-parts.png) · [后发分区](MeshStudy-back.png) · [水平截面](MeshStudy-sections.png) · [原型](ToonHair-Prototype.blend)
+打开本地网格对照 `ToonHair-MeshStudy.blend` · 灰模全览 `MeshStudy-overview.png` · 头顶与刘海分区 `MeshStudy-parts.png` · 后发分区 `MeshStudy-back.png` · 水平截面 `MeshStudy-sections.png` · 原型 `ToonHair-Prototype.blend`
 
 **建议先重排后发和刘海，再扩展截面与拼合节点。** 现有原型可以做出有体积的独立发束。整头的主要差距集中在相邻发束的宽度、走向、起止位置过于相似，以及每束都沿用相同的闭合截面和采样数。最直接的对照是 Laevat 的后脑层次、Chen 的眉上分叉和 Zelda 的大块短发。
 
-![六套参考和原型的静态三角化网格](MeshStudy-overview.png)
+六套参考和原型的静态三角化网格 `MeshStudy-overview.png`
 
 ## 怎么看对照文件
 
@@ -31,7 +33,7 @@
 | Laevat | 后发在枕部汇拢，上下层长短交替，侧边有反向外翻和跨越相邻主束的细束 | 优先用作短发层次参考。分开控制后脑体积、耳侧外翻和颈后收束 |
 | Yvonne | 粗卷发形成主要轮廓，细束绕主卷延伸，中间保留明显空隙 | 给主束增加跟随曲线，允许局部脱离与回拢。卷曲段需要稳定的截面朝向 |
 
-![后发的连通分区，左下为原型侧后视图](MeshStudy-back.png)
+后发的连通分区，左下为原型侧后视图 `MeshStudy-back.png`
 
 ## 第一轮可以只动引导线
 
@@ -70,7 +72,7 @@
 
 原型有 34 根引导线。刘海两束并集后有 33 个独立发束网格块，其中 32 块各为 1,116 个三角面。叠加独立衬底又回到 34 块。参考的连通块数量跨度很大，不能把块数直接当作发束数或质量目标。Zelda 和 pixiv 分别说明大面积连片、独立闭合束都可以成立。
 
-![水平剖切，图下方为面部方向，左下为去衬底原型](MeshStudy-sections.png)
+水平剖切，图下方为面部方向，左下为去衬底原型 `MeshStudy-sections.png`
 
 ### 水平截面中的宽度分布
 
@@ -100,4 +102,4 @@ P50 是中位数，P90 表示 90% 的有效闭环不超过该宽度。原型 P50
 
 ## 正式版迁移存档
 
-[原始单束原型](ToonHair-Prototype.blend) · [合纵束替换前的 A/B 文件](ToonHair-AB-BeforeJoin.blend) · [当前正式文件](../../ToonHair.blend)
+原始单束原型 `ToonHair-Prototype.blend` · 合纵束替换前的 A/B 文件 `ToonHair-AB-BeforeJoin.blend` · 当前正式文件 `../../ToonHair.blend`

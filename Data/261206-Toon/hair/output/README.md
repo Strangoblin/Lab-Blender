@@ -1,12 +1,20 @@
 # ToonHair · 验收记录
 
-[当前版本的侧面与七视角数据](Rebuild/README.md) · [正式文件](../../ToonHair.blend)
+[公开版](ToonHair-Editable.blend) · [操作和验证命令](../workflow/README.md) · [本地七视角数据](Rebuild/README.md) · [宽发梢实验](Fringe-Study/README.md)
+
+## 公开版 · 2026-12-21
+
+Blender 5.2 LTS 独立打开并验证了公开版及其参数重建副本。8 件 A/B 曲线的求值顶点、面索引和物体变换与本地研究版一致。6 件截面保留。无其他网格、外部库和贴图。
+
+B 列有 154 条成形曲线，含 6 组合纵束共 22 条成员。默认层级下未检测到束间相交、非邻接面自交或刘海与长发区相交。三档显示、开缝、流向和分层避让测试通过。头模和非曲线发域已移除，因此不在公开版中测试它们的接触。
+
+以下历史记录保留当时的测量条件和本地文件名。旧版组数及误差不作为公开版回归基准。
 
 ## 历史记录 · 分层重排与避让 · 2026-12-20
 
-[当时文件](../reference/ToonHair-BeforeRebuild.blend) · [重排前](../reference/ToonHair-BeforeAvoidance.blend) · [原曲线与新曲线正面](Avoidance/Front.png) · [斜侧](Avoidance/Oblique.png) · [避让层](Avoidance/Clearance.png) · [复查](../workflow/README.md#layering)
+当时文件 `../reference/ToonHair-BeforeRebuild.blend` · 重排前 `../reference/ToonHair-BeforeAvoidance.blend` · 原曲线与新曲线正面 `Avoidance/Front.png` · 斜侧 `Avoidance/Oblique.png` · 避让层 `Avoidance/Clearance.png` · [复查](../workflow/README.md#layering)
 
-![Chen 侧面三阶段可见交线](Avoidance/Stages.png)
+Chen 侧面三阶段可见交线 `Avoidance/Stages.png`
 
 | 项目 | 上版 | 分层重排后关避让 | 分层重排后开避让 |
 | --- | ---: | ---: | ---: |
@@ -21,7 +29,7 @@
 
 ## 历史记录 · 分层避让前的刘海返修
 
-[当时文件](../reference/ToonHair-BeforeAvoidance.blend) · [返修前 B](../reference/ToonHair-BeforeFringe.blend) · [正面](Fringe-Fit/Front.png) · [−58°](Fringe-Fit/Oblique.png) · [+45°](Fringe-Fit/Reverse.png) · [整头](Fringe-Fit/ToonHair-AB.png) · [复查脚本](../workflow/fringe_review.py)
+当时文件 `../reference/ToonHair-BeforeAvoidance.blend` · 返修前 B `../reference/ToonHair-BeforeFringe.blend` · 正面 `Fringe-Fit/Front.png` · −58° `Fringe-Fit/Oblique.png` · +45° `Fringe-Fit/Reverse.png` · 整头 `Fringe-Fit/ToonHair-AB.png` · [复查脚本](../workflow/fringe_review.py)
 
 三列近景按 REF、返修前 B、返修后 B 排列。Chen 调整偏分斜向、眉峰露出范围和两侧外翻。Pelica 重排平梢、细束与太阳穴的前后关系。沿用现有节点与合纵组，只有两件 B 前刘海的求值几何改变。其余 24 个网格与曲线物体的顶点、面和变换均与返修前一致。
 
@@ -32,7 +40,7 @@
 
 在 Blender 5.2 重新打开两个文件，使用默认显示层级。每个合纵组算一束，每条独立束单算。BVH 检查前刘海物体内不同束的三角面，按束对去重。额前范围沿用[前期测试](Fringe-Study/README.md)，相交三角形重心中点须满足 |X| < 65、Y < −55、−25 < Z < 90 mm。发根与两侧仍有穿插。两件前刘海的束内非邻接面自交均为 0。
 
-按头部原点对齐 REF 与 B，以 1 mm 为间距正交采样 X ∈ [−105, 105)、Z ∈ [−60, 120) mm。第一命中为头发即记为可见发区，包含保留的原网格。IoU 取两者交集除以并集。眉眼区取 |X| ≤ 80、−36 ≤ Z ≤ 42 mm，统计头发遮挡与 REF 不同的采样点占比。深度误差仅取两者均可见头发且参考深度小于 0 的点。
+按头部原点对齐 REF 与 B，以 1 mm 为间距正交采样 X ∈ −105, 105)、Z ∈ [−60, 120) mm。第一命中为头发即记为可见发区，包含保留的原网格。IoU 取两者交集除以并集。眉眼区取 |X| ≤ 80、−36 ≤ Z ≤ 42 mm，统计头发遮挡与 REF 不同的采样点占比。深度误差仅取两者均可见头发且参考深度小于 0 的点。
 
 | 角度 | Chen 发区 IoU | Chen 平均绝对深度误差 mm | Pelica 发区 IoU | Pelica 平均绝对深度误差 mm |
 | --- | ---: | ---: | ---: | ---: |
@@ -44,11 +52,11 @@
 
 Chen −45° 轮廓略退，Pelica 两侧近侧视的深度误差增加。当前主要差异在冠顶分缝、外翻发片和太阳穴厚度。以上指标只描述取样区域。
 
-正式文件的 Chen 前刘海为 7,263 顶点、13,104 三角面，Pelica 前刘海为 4,736 顶点、8,892 三角面。15 组 34 根合纵成员通过全闭、全开、恢复、组号重排、移动梢端、分层和流向测试。[开缝与线框](Fringe-Fit/ToonHair-Joins.png) · [分层](Fringe-Fit/ToonHair-AB-Layers.png)
+正式文件的 Chen 前刘海为 7,263 顶点、13,104 三角面，Pelica 前刘海为 4,736 顶点、8,892 三角面。15 组 34 根合纵成员通过全闭、全开、恢复、组号重排、移动梢端、分层和流向测试。[开缝与线框 `Fringe-Fit/ToonHair-Joins.png` · 分层 `Fringe-Fit/ToonHair-AB-Layers.png`
 
 ## 历史记录 · 合纵迁移后、刘海返修前
 
-[当时文件](../reference/ToonHair-BeforeFringe.blend) · [合纵开缝与线框](Joined/ToonHair-Joins.png) · [正面](Joined/ToonHair-AB.png) · [局部](Joined/ToonHair-AB-Detail.png) · [验证脚本](../workflow/join_verify.py)
+当时文件 `../reference/ToonHair-BeforeFringe.blend` · 合纵开缝与线框 `Joined/ToonHair-Joins.png` · 正面 `Joined/ToonHair-AB.png` · 局部 `Joined/ToonHair-AB-Detail.png` · [验证脚本](../workflow/join_verify.py)
 
 | B 发区 | 合纵组 | 合纵成员 | 输出顶点 | 三角面 |
 | --- | ---: | ---: | ---: | ---: |
@@ -61,9 +69,9 @@ Blender 5.2 独立重开，15 组共 34 根成员。默认各组单连通，无�
 
 ## ToonHair 初版验证 · Blender 5.2.0 LTS
 
-[造型预览](ToonHair-Preview.png) · [正面、侧面、背面和单束](ToonHair-Views.png) · [复查方法](../workflow/README.md)
+造型预览 `ToonHair-Preview.png` · 正面、侧面、背面和单束 `ToonHair-Views.png` · [复查方法](../workflow/README.md)
 
-2026-12-19 独立重开 [ToonHair-Prototype.blend](../reference/ToonHair-Prototype.blend)。11 个本地节点组，0 个无效链接、0 个 Frame、0 个外部链接库。以下统计只包含曲线修改器输出，不含衬底与头模。
+2026-12-19 独立重开 `../reference/ToonHair-Prototype.blend`。11 个本地节点组，0 个无效链接、0 个 Frame、0 个外部链接库。以下统计只包含曲线修改器输出，不含衬底与头模。
 
 | 对象 | 引导线 | 顶点 | 面 | 连通分量 |
 | --- | ---: | ---: | ---: | ---: |
@@ -83,11 +91,11 @@ Blender 5.2 独立重开，15 组共 34 根成员。默认各组单连通，无�
 <a id="p0"></a>
 ## 合纵迁移前 · Pelica / Chen 发型对照
 
-[工作文件](../reference/ToonHair-AB-BeforeJoin.blend) · [正面](ToonHair-AB.png) · [侧面](ToonHair-AB-Side.png) · [背面](ToonHair-AB-Rear.png) · [局部](ToonHair-AB-Detail.png) · [B 分层](ToonHair-AB-Layers.png) · [复查脚本](../workflow/ab_verify.py)
+工作文件 `../reference/ToonHair-AB-BeforeJoin.blend` · 正面 `ToonHair-AB.png` · 侧面 `ToonHair-AB-Side.png` · 背面 `ToonHair-AB-Rear.png` · 局部 `ToonHair-AB-Detail.png` · B 分层 `ToonHair-AB-Layers.png` · [复查脚本](../workflow/ab_verify.py)
 
 每行左起为角色原始网格、A 原版系统、B 分层系统。近景图为了避开另一排模型而临时截短下部，仅用于检查刘海和头顶。B 分层图左起依次为主形、加辅束、加游丝。
 
-[查看分色图](ToonHair-AB-Regions.png)。橙色为前刘海，青色为双马尾或长发束，灰紫色为原资产的非曲线发域。每组 2 个曲线物体和 1 个独立原网格，脸模另计。下表的主流线仅控制形变，不参与扫掠。
+查看分色图 `ToonHair-AB-Regions.png`。橙色为前刘海，青色为双马尾或长发束，灰紫色为原资产的非曲线发域。每组 2 个曲线物体和 1 个独立原网格，脸模另计。下表的主流线仅控制形变，不参与扫掠。
 
 | 版本 | 前刘海束数 | 长束数 | 内嵌主流线 | 曲线生成三角面 | 原网格三角面 | 合计 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -102,7 +110,7 @@ Blender 5.2 独立重开验证通过。无外链、无无效连线或 Frame。�
 
 ### 合并前记录
 
-[旧版文件](../reference/ToonHair-AB-BeforeCompact.blend) · [旧版正面](BeforeCompact/ToonHair-AB.png) · [旧版背面](BeforeCompact/ToonHair-AB-Rear.png)。以下数据对应含程序化内衬的旧版。
+旧版文件 `../reference/ToonHair-AB-BeforeCompact.blend` · 旧版正面 `BeforeCompact/ToonHair-AB.png` · 旧版背面 `BeforeCompact/ToonHair-AB-Rear.png`。以下数据对应含程序化内衬的旧版。
 
 | 人物与版本 | 引导线 | 三角面 | 正面 | 45° | 侧面 | 背面 | 四视角均值 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

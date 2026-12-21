@@ -1,12 +1,31 @@
-# ToonHair 正式文件 · 编辑与验证
+# ToonHair · 编辑与复查
+
+[可编辑版](../output/ToonHair-Editable.blend) · [节点说明](../memory/README.md) · [验收记录](../output/README.md)
+
+## 公开版快速复查
+
+在仓库根目录使用 PowerShell，将 `BLENDER_EXE` 指向 Blender 5.2。以下命令可独立验证、生成正侧背视图、从参数按原节点重建 B 列，再验证新文件。重建和渲染使用尚不存在的输出文件，重跑时换一个目录。
+
+```powershell
+$h = (Resolve-Path 'Data/261206-Toon/hair').Path
+$src = "$h/output/ToonHair-Editable.blend"
+$out = Join-Path $env:TEMP ("ToonHair-" + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $out | Out-Null
+& $env:BLENDER_EXE -b --factory-startup --disable-autoexec $src --python-exit-code 1 -P "$h/workflow/rebuild_verify.py"
+& $env:BLENDER_EXE -b --factory-startup --disable-autoexec $src --python-exit-code 1 -P "$h/workflow/ab_views.py" -- "$out/Views"
+& $env:BLENDER_EXE -b --factory-startup --disable-autoexec $src --python-exit-code 1 -P "$h/workflow/rebuild.py" -- "$out/Rebuilt.blend"
+& $env:BLENDER_EXE -b --factory-startup --disable-autoexec "$out/Rebuilt.blend" --python-exit-code 1 -P "$h/workflow/rebuild_verify.py"
+```
+
+[rebuild.py](rebuild.py) 读取 [rebuild_guides.json](rebuild_guides.json)，沿用场景内现有主流线、截面、材质和几何节点，替换副本中的 B 引导线。控制点依次保存局部 XYZ 毫米、全宽毫米、倾斜弧度、扁平度、拱高和分离值。先另存自己的编辑，重建不会自动采集手改参数。
+
+[rebuild_verify.py](rebuild_verify.py) 对照 [editable_baseline.json](editable_baseline.json) 的几何签名，试改层级、开缝和流向，退出时丢弃试改。基准针对此版本的默认参数。公开场景没有脸模和参考列，跳过穿脸与参考轮廓检测。
 
 <a id="p0"></a>
-[打开 ToonHair.blend](../../ToonHair.blend) · [开缝与线框](../output/Rebuild/ToonHair-Joins.png) · [发区](../output/Rebuild/ToonHair-AB-Regions.png)
-
 <a id="layering"></a>
 ## 铺设曲线时就分层
 
-1. **内层**。先关闭修改器的「分层避让」。只画合纵宽片和承担体积的固定束，指定「避让层」1。检查根部嵌入、共边开缝、眉眼留白和脸模。保持非曲线发域可见，检查与它的衔接。
+1. **内层**。先关闭修改器的「分层避让」。只画合纵宽片和承担体积的固定束，指定「避让层」1。检查根部嵌入、共边开缝、眉眼留白和脸模。如果另行装配了头模和非曲线发域，保持它们可见并检查衔接。
 2. **中层**。以上一步的求值网格为参照，分小批加入独立粗束，设为 2。侧视确认中心路径始终在预期一侧，再调手柄、扁平度和厚轴朝向。若中心线穿过主片，先重排控制点。手作和脚本都应在这一步停下检查，再铺下一层。
 3. **外层**。设为 3，沿已成形的中层放置细束。需要固定的发根将点权重设为 0，过渡点逐渐加到 1。不要将全头曲线一次铺完后靠开关补救。
 4. 每层都在正面、左右斜视和侧视比较开关前后。保留有意的投影叠压，重点处理露在表面的交线、穿脸和断开的发根。同层冲突优先错开根位或局部收窄。检查合纵组开缝和游丝后再锁定本层。
@@ -21,11 +40,11 @@
 | 分层避让 · B 修改器 | 两个前刘海开，双马尾和长发束关。只处理本发区 |
 | 最小间距、最大位移、压缩上限 | 前刘海分别为 0.7 mm、4.5 mm、17%。最大位移限制环中心。压缩上限设为 0 可只平移截面 |
 
-[三阶段对照](../output/Avoidance/Stages.png) · [避让层配色](../output/Avoidance/Clearance.png) · [重排前备份](../reference/ToonHair-BeforeAvoidance.blend)
+三阶段对照 `../output/Avoidance/Stages.png` · 避让层配色 `../output/Avoidance/Clearance.png` · 重排前备份 `../reference/ToonHair-BeforeAvoidance.blend`
 
 ## 调整 B 前刘海
 
-先把「显示层级」设为 1，按 [正面](../output/Rebuild/Front.png) 和 [斜侧](../output/Rebuild/Oblique.png) 对齐主片的发根走向、眉眼留白与梢端落点。设为 2 检查辅束能否沿主片边缘露出，最后设为 3 复查游丝和侧边。Chen 重点看偏分宽片与五束合纵组的衔接。Pelica 重点看中间平梢及两侧窄片的间距。
+先把「显示层级」设为 1，按 正面 `../output/Rebuild/Front.png` 和 斜侧 `../output/Rebuild/Oblique.png` 对齐主片的发根走向、眉眼留白与梢端落点。设为 2 检查辅束能否沿主片边缘露出，最后设为 3 复查游丝和侧边。Chen 重点看偏分宽片与五束合纵组的衔接。Pelica 重点看中间平梢及两侧窄片的间距。
 
 移动控制点时让两侧手柄一起移动。只想改宽度时先改「束控色」R，避免拉长手柄连带改变曲率。用 G 调扁平度，配合倾斜和拱高处理外翻发片。改变宽度或层次后需要重新检查穿插，分层避让不能保证完全无交线。
 
@@ -53,9 +72,20 @@
 
 合纵束统一使用集合 04 中的开放「合纵弧带」，每束 32 环、每环 5 点。编辑截面要保留单条开放路径与左右方向。合纵不经过布尔，不自动处理不同组之间的碰撞。将合纵组改回 0 即恢复该束的独立截型。
 
-Chen 前刘海组 3、4 分别为五束和三束，双马尾全是独立束。Pelica 前刘海组 1 为三束，长发束组 1 是后片，组 2、3 是左右冠顶。曲线域「来源块」记录参考连通块，补片沿用相邻主片编号。「束号」是发区内重建时的顺序，复制后可能重复。各人物 B 前刘海的自定义属性「显示层级」和「流向跟随」统一驱动两个发区。内嵌主流线按「控制线」标记分离，保留相对顺序和原位点及手柄属性。普通头发或鬓底与耳羽使用原网格，可独立隐藏。
+Chen 前刘海组 3、4 分别为五束和三束，双马尾全是独立束。Pelica 前刘海组 1 为三束，长发束组 1 是后片，组 2、3 是左右冠顶。曲线域「来源块」记录参考连通块，补片沿用相邻主片编号。「束号」是发区内重建时的顺序，复制后可能重复。各人物 B 前刘海的自定义属性「显示层级」和「流向跟随」统一驱动两个发区。内嵌主流线按「控制线」标记分离，保留相对顺序和原位点及手柄属性。普通头发或鬓底与耳羽只在本地研究版中保留。
 
-## 独立复查
+## 本地研究版与历史脚本
+
+以下步骤使用本地存档。公开版按本页首节操作即可。
+
+| 阶段 | 代码 | 本地输入 |
+| --- | --- | --- |
+| 从本地研究版导出 | [export_editable.py](export_editable.py) | 用本地正式版作输入，`--` 后给一个未占用的 .blend 路径 |
+| 参考拟合与三列对照 | [fringe_review.py](fringe_review.py)、[rebuild_views.py](rebuild_views.py)、[join_plate.py](join_plate.py) | 参考列、头模、重建前存档或网格研究文件 |
+| 分层避让与合纵迁移 | [layer_avoidance.py](layer_avoidance.py)、[join.py](join.py) | BeforeAvoidance、BeforeJoin 等阶段备份 |
+| A/B 早期实验 | [ab_build.py](ab_build.py)、[ab_compact.py](ab_compact.py)、[ab_verify.py](ab_verify.py) | 初版与合并前参考场景 |
+
+### 本地版复查
 
 在仓库根目录使用 Blender 5.2。查看[七视角对照与验证范围](../output/Rebuild/README.md)。重建使用备份和已验收的 [引导线参数](rebuild_guides.json)，不覆盖已有目标，也不包含交付之后的手工改动。每个点依次存局部 XYZ 毫米、全宽毫米、倾斜弧度、扁平度、拱高、分离值。
 
@@ -76,7 +106,7 @@ $old = "$h/reference/ToonHair-BeforeRebuild.blend"
 
 ## 在单束上试形
 
-1. 打开 [ToonHair-Prototype.blend](../reference/ToonHair-Prototype.blend)。在集合 02 显示并选中 `单束 · S 弯`，用小键盘 . 聚焦。Tab 进入编辑模式。
+1. 打开 `../reference/ToonHair-Prototype.blend`。在集合 02 显示并选中 `单束 · S 弯`，用小键盘 . 聚焦。Tab 进入编辑模式。
 2. 移动控制点确定弧线。沿切线拉开左右手柄，观察基础宽度和曲率的联动。用倾斜操作旋转截面。
 3. 在曲线数据属性中激活点域浮点颜色 `束控色`，选择控制点，按 F3 搜索 **Set Attribute**（设置属性）。该操作写入整个 RGBA，保留其余通道原值。下面的数字是线性值，A 用 1。
 4. 在集合 03 显示截面，选中后聚焦，小键盘 7 顶视，再按 Tab。保持单个无分叉闭环、局部 Z 为 0、原点居中。X 是宽轴，Y 是厚轴。节点读取原始局部坐标，物体模式移动和缩放只改变编辑时的摆放。
@@ -106,4 +136,3 @@ $h = "$d/hair"
 ```
 
 [verify.py](verify.py) 在独立进程内修改测试数据，退出时不保存。它检查初版的曲线数量、截面顺序与指定参数，手工改型后需要同步调整预期值。
-

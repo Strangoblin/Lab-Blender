@@ -74,3 +74,12 @@ __pycache__/
 # Hair 公开版仅含曲线与截面，带参考发型和脸模的本地正式文件不跟踪。
 /Data/261206-Toon/ToonHair.blend
 !/Data/261206-Toon/hair/output/ToonHair-Editable.blend
+!/Data/261206-Toon/hair/output/Rebuild/
+!/Data/261206-Toon/hair/output/Rebuild/README.md
+!/Data/261206-Toon/hair/output/Fringe-Study/
+!/Data/261206-Toon/hair/output/Fringe-Study/README.md
+!/Data/261206-Toon/hair/workflow/*.py
+!/Data/261206-Toon/hair/workflow/editable_baseline.json
+!/Data/261206-Toon/hair/workflow/rebuild_guides.json
+!/Data/261206-Toon/hair/workflow/rebuild_baseline.json
+!/Data/261206-Toon/hair/workflow/join_baseline.json

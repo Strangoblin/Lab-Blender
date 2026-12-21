@@ -16,7 +16,7 @@ B 的独立束在重采样与流向偏移后、按截型分流前记录唯一环
 
 ## 合纵束节点设计
 
-[正式文件](../../ToonHair.blend) · [编辑方法](../workflow/README.md) · [迁移代码](../workflow/join.py)
+[公开版](../output/ToonHair-Editable.blend) · [编辑方法](../workflow/README.md) · [迁移代码](../workflow/join.py)
 
 B 的「发区组合」先取出控制线并筛选层级，再按曲线域合纵组分流。独立束沿用逐束采样、选择截型、截面隆起和局部布尔。已移除第 4 号截型、双梢截面、分梢属性与原分叉计算。A 保持基础版。
 
@@ -41,7 +41,7 @@ B 的「发区组合」先取出控制线并筛选层级，再按曲线域合纵
 <a id="p0"></a>
 ## 合纵迁移前的 A/B 拟合实验
 
-[工作文件](../reference/ToonHair-AB-BeforeJoin.blend) · [编辑](../workflow/README.md#p0) · [验证](../output/README.md#p0)
+工作文件 `../reference/ToonHair-AB-BeforeJoin.blend` · [编辑](../workflow/README.md#p0) · [验证](../output/README.md#p0)
 
 - 参考使用 `Samples/终末地.blend` 中 Pelica 和 Chen 对应的 hair、face LOD0 基础网格。保留静态灰模，不带贴图、角色骨架和描边。Chen 的虹膜岛在脱离骨架后偏离眼眶，三个对照共用的脸模副本将该岛平移 (−13, 26, 40) mm。源资产未修改。文件供本地研究，参考素材的分发条件由来源决定。
 - 每组的前刘海和长束分别合成一个贝塞尔曲线物体。A 保留原版闭合截面的扫掠与局部并集，B 保留 P0 分层、开带和双梢。旧物体的截面与采样设置写入曲线域「截型」「采样数」，已有逐束覆盖优先。0 号截面留给修改器的自定义网格。
