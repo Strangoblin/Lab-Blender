@@ -70,3 +70,7 @@ __pycache__/
 !/Data/261206-Toon/body/workflow/nude_sculpt_v2.py
 !/Data/261206-Toon/body/workflow/build_toonbody.py
 !/Data/261206-Toon/body/workflow/verify.py
+
+# Hair 公开版仅含曲线与截面，带参考发型和脸模的本地正式文件不跟踪。
+/Data/261206-Toon/ToonHair.blend
+!/Data/261206-Toon/hair/output/ToonHair-Editable.blend
