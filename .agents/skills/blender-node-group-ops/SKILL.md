@@ -5,7 +5,7 @@ description: Create, clone, rename, and connect shader node groups
 
 # 节点组操作
 
-操作前读取 [节点参考](../blender-node-reference/SKILL.md)。用 `bpy.data` 做数据操作；修改用户组时先复制，并检查新名称冲突。
+操作前读取 [节点参考](../blender-node-reference/SKILL.md)；涉及 Geometry Nodes / PCG 递归打组、语义前缀与节点配色时，同步遵循 [节点打组策略](../../rules/node-grouping.md)。用 `bpy.data` 做数据操作；修改用户组时先复制，并检查新名称冲突。
 
 ```python
 import bpy
