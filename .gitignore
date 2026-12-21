@@ -25,5 +25,48 @@ __pycache__/
 !/Data/*/*.blend
 !/Data/*/*/
 !/Data/*/*/README.md
-# 261018-PCG-Textures 的交付物位于各子项目目录下
-!/Data/261018-PCG-Textures/*/*.blend
+# 纹理分部的交付资产、成品预览和配色遮罩导出工具
+!/Data/261006-PCG/textures/archive/
+!/Data/261006-PCG/textures/knowledge/
+!/Data/261006-PCG/textures/memory/
+!/Data/261006-PCG/textures/output/
+!/Data/261006-PCG/textures/reference/
+!/Data/261006-PCG/textures/workflow/
+!/Data/261006-PCG/textures/*/README.md
+!/Data/261006-PCG/textures/output/PCG-Textures-Buildings.blend
+!/Data/261006-PCG/textures/output/PCG-Textures-Leaves.blend
+!/Data/261006-PCG/textures/output/leaf-tint/
+!/Data/261006-PCG/textures/output/leaf-tint/*-Tint.png
+!/Data/261006-PCG/textures/reference/UV-Cycle.png
+!/Data/261006-PCG/textures/workflow/export_leaf_tint.py
+
+# PCG 部件归档的四个区块、说明和交付资产
+!/Data/261006-PCG/*/reference/
+!/Data/261006-PCG/*/workflow/
+!/Data/261006-PCG/*/memory/
+!/Data/261006-PCG/*/output/
+!/Data/261006-PCG/plants/knowledge/
+!/Data/261006-PCG/plants/knowledge/*.md
+!/Data/261006-PCG/plants/archive/
+!/Data/261006-PCG/plants/memory/*.md
+!/Data/261006-PCG/plants/workflow/*.md
+!/Data/261006-PCG/plants/workflow/prototype/
+!/Data/261006-PCG/plants/workflow/prototype/README.md
+!/Data/261006-PCG/plants/workflow/prototype/build_prototype.py
+!/Data/261006-PCG/*/*/README.md
+!/Data/261006-PCG/buildings/workflow/grid-attachment.md
+!/Data/261006-PCG/buildings/workflow/cotswold-reassembly.md
+!/Data/261006-PCG/buildings/workflow/apartment-grid.md
+!/Data/261006-PCG/buildings/workflow/PCG-Buildings-Grid-Prototype.blend
+!/Data/261006-PCG/buildings/workflow/PCG-Buildings-Apartment-Ordinary-Prototype.blend
+!/Data/261006-PCG/*/output/*.blend
+
+# Toon 工作区只纳入分部说明和重建、验证脚本。预览与参考留在本地。
+!/Data/261206-Toon/*/reference/
+!/Data/261206-Toon/*/workflow/
+!/Data/261206-Toon/*/memory/
+!/Data/261206-Toon/*/output/
+!/Data/261206-Toon/*/*/README.md
+!/Data/261206-Toon/body/workflow/nude_sculpt_v2.py
+!/Data/261206-Toon/body/workflow/build_toonbody.py
+!/Data/261206-Toon/body/workflow/verify.py
