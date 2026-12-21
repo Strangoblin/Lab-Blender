@@ -7,6 +7,7 @@ Blender 着色器与几何节点实验库，主要资产为 `Library.blend` 和 
 1. 阅读 [.agents/README.md](.agents/README.md)，了解共享结构。
 2. 按任务读取角色：Blender、bpy、材质、节点和场景操作用 [blender-agent](.agents/agents/blender-agent/AGENT.md)；agent 结构、技能、规则和记忆维护用 [maintainer-agent](.agents/agents/maintainer-agent/AGENT.md)。
 3. 阅读相关 [rules](.agents/rules/README.md) 与 [knowledge](.agents/knowledge/README.md) 索引，按需加载具体文件。
+4. 建筑、植被与纹理 PCG 从[部件归档](Data/261006-PCG/README.md)进入。先制作并验收独立部件，再用已验收部件组装；旧生成器资料用于历史追溯。
 
 没有原生 skill 或子 agent 功能时，直接读取对应 `SKILL.md` 或 `AGENT.md` 并执行。支持委派时使用当前客户端的机制。
 

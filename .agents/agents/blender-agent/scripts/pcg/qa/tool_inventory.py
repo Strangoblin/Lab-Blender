@@ -31,12 +31,13 @@ ROOTS = tuple(PREFIX + name for name in (
     'pcg/studies/ground_floor/seed_pilot.py','pcg/qa/seed_pilot_validate.py',
     'pcg/studies/ground_floor/surface_pilot.py','pcg/qa/surface_pilot_validate.py',
     'pcg/pipeline/integrate_release.py','pcg/pipeline/integration_publish.py',
-    'pcg/qa/integration_validate.py'))
+    'pcg/qa/integration_validate.py', 'pcg/pipeline/normalize_showcase.py',
+    'pcg/qa/showcase_validate.py'))
 READERS = tuple(PREFIX + 'pcg/qa/' + name for name in
                 ('release_validate.py', 'profile_release.py', 'release_preview.py', 'tool_inventory.py',
                  'study_validate.py', 'study_preview.py','ground_pilot_validate.py',
                  'tower_pilot_validate.py','family_pilot_validate.py','seed_pilot_validate.py',
-                 'surface_pilot_validate.py','integration_validate.py'))
+                 'surface_pilot_validate.py','integration_validate.py','showcase_validate.py'))
 REGISTRY = PREFIX + 'pcg/registry/recipes.v4.json'
 
 

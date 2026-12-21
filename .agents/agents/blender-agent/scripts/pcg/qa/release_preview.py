@@ -27,7 +27,8 @@ def main():
     source = resolve_project_path(args.candidate, ROOT)
     requested_report = resolve_project_path(args.report, ROOT)
     report_root = next((folder for folder in ('Data/261006-PCG/reports/refactor-step6',
-        'Data/261006-PCG/reports/batch3-integration') if requested_report.is_relative_to(ROOT/folder)), None)
+        'Data/261006-PCG/reports/batch3-integration',
+        'Data/261006-PCG/reports/showcase-normalization') if requested_report.is_relative_to(ROOT/folder)), None)
     if report_root is None:
         raise ValueError('Release preview requires an accepted release report scope')
     report = output_path(args.report, root=ROOT, allowed_root=report_root)
@@ -45,7 +46,7 @@ def main():
         graph = bpy.context.evaluated_depsgraph_get(); graph.update()
         snapshots = []
         for obj in scene.objects:
-            if obj.get('pcg_recipe_id') is None:
+            if obj.get('pcg_recipe_id') is None and not obj.get('pcg_showcase_label'):
                 continue
             mesh = bpy.data.meshes.new_from_object(obj.evaluated_get(graph), preserve_all_data_layers=True, depsgraph=graph)
             mesh.transform(obj.matrix_world)
@@ -70,7 +71,8 @@ def main():
             scratch.collection.objects.link(obj)
         camera_data = bpy.data.cameras.new('__Final_Camera'); camera_data.type = 'ORTHO'
         camera = bpy.data.objects.new('__Final_Camera', camera_data); scratch.collection.objects.link(camera)
-        camera.location = center + Vector((1.25, -1.6, 1.15)).normalized() * span * 3
+        direction = (0., -1.8, 1.65) if scene.get('pcg_showcase_policy') else (1.25, -1.6, 1.15)
+        camera.location = center + Vector(direction).normalized() * span * 3
         aim_camera(camera, center)
         inv = camera.rotation_euler.to_matrix().transposed()
         projected = [inv @ (Vector(corner) - center) for corner in product(*zip(bounds[0], bounds[1]))]
@@ -85,7 +87,9 @@ def main():
         path = directory / (name + '.png'); scratch.render.filepath = str(path)
         scratch.render.image_settings.file_format = 'PNG'; scratch.render.film_transparent = False
         bpy.ops.render.render(write_still=True, scene=scratch.name)
-        images.append({'scene': name, 'image': file_record(path), 'samples': len(snapshots), 'bounds': bounds})
+        images.append({'scene': name, 'image': file_record(path),
+            'samples': sum(obj.get('pcg_recipe_id') is not None for obj in scene.objects),
+            'labels': sum(bool(obj.get('pcg_showcase_label')) for obj in scene.objects), 'bounds': bounds})
         bpy.context.window.scene = scene
         objects = list(scratch.objects)
         bpy.data.scenes.remove(scratch)

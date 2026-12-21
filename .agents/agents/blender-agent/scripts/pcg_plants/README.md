@@ -1,4 +1,6 @@
-# PCG Plants：树类试点工具
+# PCG Plants：旧版树类试点工具
+
+新研发按[植被部件工作流](../../../../../Data/261006-PCG/plants/workflow/README.md)进行。下文的命令、正式交付及路径属于历史研究，复查时使用对应旧 Data 布局。
 
 当前正式整合入口为[三层实施记录](../../references/pcg-plants/formal-three-layer-20261025.md)与[使用说明](../../../../../Data/261018-PCG-Plants/FORMAL.md)：`formal/build.py`装配当前Curve基线及原案例叶资产，`formal/bindings.py`提供双宿主改源工具，`formal/validate.py`与`formal/validate_reference.py`独立验证，`formal/preview.py`制作只读预览。
 

@@ -1,8 +1,12 @@
-# 建筑 PCG 研发入口
+# 建筑 PCG 旧版研发记录
 
-当前主文件为三批18套完整配方：旧12套尺寸控制保持，第三批6套为固定尺寸双种子类型。使用建筑从[成品说明](../../../../Data/261006-PCG/README.md)进入；研发默认只读本页、[模块契约](../references/pcg/module-contracts-v1.md)和本次涉及的配方。旧研究与验收按需查询，不逐轮加载。
+本页记录整栋配方路线。新研发从[建筑部件工作流](../../../../Data/261006-PCG/buildings/workflow/README.md)进入；旧注册表、脚本、资产路径和报告用于[历史追溯](../../../../Data/261006-PCG/buildings/memory/README.md)，依赖原工作区布局。
+
+重整前的主文件为三批18套完整配方：旧12套尺寸控制保持，第三批6套为固定尺寸双种子类型。历史模块边界见[模块契约](../references/pcg/module-contracts-v1.md)。
 
 第三批研究及当前整合见[首层与基座系统](../references/pcg/batch3-ground-floor-plan.md)。六族双种子已作为稳定ID12–17接入主文件；旧参考及逐阶段样例保留在References，旧New Zealand House塔裙房继续退出活动参考。屋顶／上部结构随机与任意尺寸尚未扩展。
+
+当前展示（2026-11-03）按民房／公寓／高楼分三行，各六套。用户确认维多利亚联排ID0与乔治式排房ID12转入公寓展示组；旧生成器路由分类保持，展示属性独立记录。前12套按展示组统一尺寸预设，36样例等比调整为9／18／65米展示高并落地；固定第三批保留原生尺寸、楼层及节点。此为保存样例的展示归一化，参数后续变化不自动重算缩放。入口为`current.py showcase-normalize / showcase-validate`，准确身份和恢复见[展示记录](../../../../Data/261006-PCG/reports/showcase-normalization/evidence-v2.json)。不以此扩大第三批尺寸认证范围。
 
 ## 日常工作
 

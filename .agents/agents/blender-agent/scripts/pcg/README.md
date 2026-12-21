@@ -1,4 +1,6 @@
-# PCG 研发工具
+# 建筑 PCG 旧版研发工具
+
+新研发按[建筑部件工作流](../../../../../Data/261006-PCG/buildings/workflow/README.md)进行。下文的命令和注册表属于整栋配方历史，复查时使用对应旧 Data 布局。
 
 从[研发工作流](../../workflows/building-pcg-development.md)进入，当前执行入口是 [pipeline/current.py](pipeline/current.py)，模块边界见[契约](../../references/pcg/module-contracts-v1.md)。主文件已接入18套原生配方，前两批References保留12配方基线；主文件按总览、民房、公寓、高楼组织场景。当前交付见[第三批整合](../../references/pcg/batch3-ground-floor-plan.md#接入18配方主文件2026-10-18)，两批历史交付见[第6步交接](../../references/pcg/finalization-step6.md)。
 
@@ -21,6 +23,7 @@
 | integrate / integration-validate | 按registry v4追加第三批六个固定尺寸类型，保留旧12原生定义与24样例；四场景共36绑定，独立检查18默认路由及54新组合 |
 | integration-promote | 验证准确构建／QA／观察凭据、主文件输入身份及并发状态，独立恢复后只提升主文件；References和Library保持 |
 | release-preview | 只渲染 `--scenes`指定的交付布局；整合只需一个最终总览，建筑细节按依赖身份复用 |
+| showcase-normalize / showcase-validate | 另存全新展示候选与改动前恢复；统一前12套的同类参数，36样例等比归一化并按类别排成三行；独立检查实际高度、地面对齐、间隔、种子及原生依赖保持 |
 
 从仓库根执行，使用 BLENDER_EXE 或 --blender-exe 提供本机安装位置：
 
@@ -70,6 +73,8 @@ Surface Seed阶段使用 `surface-pilot / surface-validate --scope BR-H|EA-H|BR-
 研究候选保留各自原型场景，放入 HistoricalStudy1.／HistoricalStudy2. 数据块命名空间；活动配方来自同一注册表和定义。新增属性单独使用 pcg_core_*，旧属性保持准确投影。未知wing、安装原点、支承或净空保持未知；能力限制见各配方交接。
 
 ## 历史与发布边界
+
+展示布局使用`showcase-normalize --target <全新candidates/showcase-normalization/*.blend> --preflight <全新reports/showcase-normalization/*.json> --report <全新reports/showcase-normalization/*.json>`，默认只读当前主文件；更换来源使用`--source`。保存后用`showcase-validate --candidate --build --report`独立检查，`release-preview --scenes PCG_Modular_release`观察一个总览。该步骤仅修改样例参数、对象等比变换、场景归属、标签和保存视图，不改注册表、配方节点或References；固定第三批参数保持。确认的展示覆盖为ID0／12归入公寓，三行与三个分类场景各六套；生成器旧type／style／typology不变。已归一化文件拒绝重复叠加，下一版本从其独立before恢复或明确原始候选重新生成。候选QA在提升前核对当前主文件保持；提升后用准确字节绑定的轻量正式重开，不能直接重跑候选QA的旧主文件保护项。准确字节提升另行协调主文件状态，不调用首次12→18升级发布器；当前凭据见[展示记录](../../../../../Data/261006-PCG/reports/showcase-normalization/evidence-v2.json)。
 
 `integrate`从两份不可变来源构建全新候选，主文件升级后仍可重建；当前主文件、References和Library按构建前后字节身份保护。`integration-promote`专用于首次12→18配方升级，要求主文件仍匹配原12配方来源；后续内容交付须登记新的来源与交付版本。整合验收绑定Git锚点`4c19779`，原报告保持原工具身份；候选重建前置条件的修正与单族保存重开证明见[维护记录](../../../../../Data/261006-PCG/reports/batch3-integration/maintenance-v1.json)。
 

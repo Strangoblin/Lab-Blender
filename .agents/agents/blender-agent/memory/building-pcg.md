@@ -3,11 +3,15 @@ name: building-pcg
 description: 独立建筑 PCG 外壳原则、固定类型的表层／中层随机、当前交付与历史框架实验
 type: project
 tags: [geometry-nodes, pcg, building, exterior-shell, structural-grammar]
-last_updated: 2026-10-18
+last_updated: 2026-11-03
 source: 2026-10-06/07/08/10/11/12 用户建筑 PCG 请求、参考提炼、规范化、历史三层实验、两层恢复、第二批中层重构、类型风格整合与研发重构实施会话
 ---
 
-# 独立建筑 PCG
+# 独立建筑 PCG（历史记录）
+
+新研发从[建筑部件工作流](../../../../Data/261006-PCG/buildings/workflow/README.md)进入。下文的当前状态按各记录日期理解。
+
+2026-11-03 展示归一化：主文件总览为民房／公寓／高楼各六套的三行，三个分类展示场景同步各六套，仍共36绑定。用户确认维多利亚联排ID0和乔治式排房ID12移入公寓展示组；原Building Type／Style／Typology和稳定ID不变，展示类别独立记录。前12套按展示组统一参数，全部样例等比归一化为9／18／65米展示高并落地；固定第三批原参数及层数保持。保存状态归一化不随后续参数／种子编辑自动更新。当前入口为current.py showcase-normalize／showcase-validate，准确身份与独立恢复见[展示凭据](../../../../Data/261006-PCG/reports/showcase-normalization/evidence-v2.json)。候选独立重开验证36绑定、显式6／6／6集合、同类高度／落地／间隔、种子及原生依赖；正式重开复用准确字节QA，只读36绑定和六个代表路由。旧8／4／6归类事实仍按下文历史记录保留，三份References和Library未改。
 
 2026-10-18 第三批主整合：当前main为18配方，registry v4保持旧12完整记录，追加12–17六族；民房／公寓／高楼的新Typology各为3／1／2（0起算，两风格相同）。原24保存样例及旧native定义／资产／材质保持，新增12展示对象，四场景18／8／4／6共36例。第三批仅双种子、固定尺寸，界面及State显式诊断请求／实际名义参数；不缩放整楼，未知任意尺寸不冒充支持。主节点仍Modular_v2，原11输入／8输出保持。整合链为current.py integrate／integration-validate／integration-promote／integration-validate --mode confirm；从两份准确不可变载体组装，旧build/slim/promote仅两批基线。18默认×8、54新组合、固定尺寸及回退、原生依赖通过，候选264去重求值；只看1张最终总览，原细节按身份复用。正式main SHA02aa7ef…已提升并独立确认36绑定及9代表路由；Library／三References字节保持。当前凭据reports/batch3-integration/evidence-v1.json，范围见[研究正文](../references/pcg/batch3-ground-floor-plan.md#接入18配方主文件2026-10-18)。
 

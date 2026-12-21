@@ -41,6 +41,8 @@ WORKERS = {
     'integration-validate': ('qa/integration_validate.py', 'blender', ()),
     'integration-promote': ('pipeline/integration_publish.py', 'python', ()),
     'release-preview': ('qa/release_preview.py', 'blender', ()),
+    'showcase-normalize': ('pipeline/normalize_showcase.py', 'blender', ()),
+    'showcase-validate': ('qa/showcase_validate.py', 'blender', ()),
 }
 
 
@@ -93,7 +95,7 @@ def main(argv=None):
             prepare_build(forwarded)
         elif args.action == 'slim':
             prepare_slim(forwarded)
-        elif args.action in ('study','ground-pilot','tower-pilot','families-pilot','seed-pilot','surface-pilot','integrate'):
+        elif args.action in ('study','ground-pilot','tower-pilot','families-pilot','seed-pilot','surface-pilot','integrate','showcase-normalize'):
             from pcg.pipeline.preflight_native import preflight
             study_parser = argparse.ArgumentParser(add_help=False)
             study_parser.add_argument('--target',required=True)
