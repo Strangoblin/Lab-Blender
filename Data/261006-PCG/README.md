@@ -2,6 +2,10 @@
 
 建筑外观生成器：三批研究共18套完整配方，按类型、风格与本族户型选择。前12套保留原尺寸控制，第三批6套使用已验收的固定尺寸与双种子。只生成完整外观，不生成室内。主文件采用 `PCG_Building_Modular_v2` 分类及各配方的原生八阶段节点流。
 
+## 纹理分部
+
+[纹理入口](textures/README.md)收录建筑材质、树叶 UV Cycle 和[四张配色遮罩](textures/output/README.md)。[PCG-Textures.blend](PCG-Textures.blend) 保留建筑纹理快照。
+
 ## 文件与使用
 
 | 文件 | 用途 |

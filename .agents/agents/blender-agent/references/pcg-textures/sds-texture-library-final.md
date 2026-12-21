@@ -1,6 +1,6 @@
 # SDS Texture Library — 正式版
 
-2026-10-25 收口。唯一正式入口为 `Data/261018-PCG-Textures/SDS-Texture-Library/SDS-Texture-Library.blend`；v1/v2 已移入 `archives/`，模板 v3 只作为来源模板与回归基线。
+[当前建筑纹理](../../../../../Data/261006-PCG/textures/output/PCG-Textures-Buildings.blend)与 2026-10-25 正式版字节一致。以下为当时的交付记录，旧入口为 `Data/261018-PCG-Textures/SDS-Texture-Library/SDS-Texture-Library.blend`；v1/v2 已移入 `archives/`，模板 v3 只作为来源模板与回归基线。
 
 ## 事实
 

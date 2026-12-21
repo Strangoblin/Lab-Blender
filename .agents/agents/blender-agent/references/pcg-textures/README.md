@@ -1,4 +1,4 @@
-# PCG Textures 参考索引
+# PCG Textures 历史资料索引
 
 | 文档 | 用途 |
 |---|---|
@@ -8,4 +8,4 @@
 | [sds-texture-template-v3.md](sds-texture-template-v3.md) | 来源模板与回归基线，不是活动正式版 |
 | [gn-bake-leaf-tile-v1.md](gn-bake-leaf-tile-v1.md) | 程序化树叶改用几何节点散布 + 整张烘焙的可行性结论、坑与下一步 |
 
-数据入口见 `Data/261018-PCG-Textures/README.md`。纹理资产、正式 `.blend`、preview 与 reports 都从该目录进入。
+新研发从[纹理部件工作流](../../../../../Data/261006-PCG/textures/workflow/README.md)进入。旧版本的阶段和原路径见[纹理历史记忆](../../../../../Data/261006-PCG/textures/memory/README.md)。

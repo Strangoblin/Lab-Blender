@@ -12,7 +12,7 @@
 
 - [单Curve与六参数共用工作流](../references/pcg-plants/unified-curves-v1.md)：2026-10-24按已批准计划交付PCG-Unified-Curves.blend，643b86cf...；四树121轴原生新图仅Trunk／Branch各Seed＋Strength，共用Surface两随机，旧模式不在活动图。手绘7条合为一个多样条Curve；原生Radius为倍率真值，.025Lworld×(1-.92u)参考仅算一次，递归cap=.8／表面±10%。程序按worldLength重编码M保基础半径，冻结作者源保M、长度编辑联动粗细。导出前表面随机未应用，独立POLY副本／原生Bezier复制、完整shear冻结框架、源参考噪声、内嵌导出切换恢复按钮。265／265独立、246读取＋31正式读回；代表33轴无编辑回接mesh／半径零差，原两版及SmoothNormal保持，正侧和种子图已看。OpenCode制作快照reader，Codex其余实现修正；固定拓扑、独立封口，无叶／龄／叉口融合。
 
-- [SDS 程序化纹理正式版](../references/pcg-textures/sds-texture-library-final.md)：2026-10-25 收口为唯一正式入口 `Data/261018-PCG-Textures/SDS-Texture-Library/SDS-Texture-Library.blend`（419,608 bytes，SHA256 `030f4bd1...80c9a3b`，154/154 PASS）。四材质、九组、503 组内节点，Common 63/107 且无精确重复/无图像纹理；v1/v2 已归档。`SDS_Building_Case` 为 .12 Georgian Terrace 的静态 evaluated 副本（7,612 顶点/5,679 面、15 槽、1.8 m box UV、无修改器），保留 polygon 材质索引；屋顶按源暗蓝灰非金属语义改为案例专用交错板岩瓦，深/浅金属统一为无锈蚀清洁金属，库内 `SDS_T3_RustMetalWall` 仍保留；源 `261006-PCG.blend` 哈希未变。新建材质时按类型补 Principled/Output，避免 Blender 5.2 默认节点名差异。
+- [PCG 纹理](../../../../Data/261006-PCG/textures/README.md)。建筑材质、树叶 UV Cycle 与 Tint 遮罩从纹理分部进入。旧路径及旧版记录见[版本索引](../../../../Data/261006-PCG/textures/archive/README.md)。
 
 - [SDS 纹理库 v2（Common 去重）](../references/pcg-textures/sds-texture-library-v2.md)：2026-10-24 在 `Data/261018-PCG-Textures/SDS-Texture-Library-v2/` 交付 v1 的优化派生版，v1 原样保留。只重写 `SDS_IMG_Common`：共享五条中心化信号、折叠 Fine Streak AO、等价乘加融合为 MULTIPLY_ADD；公开九组/四材质/接口/生成器参数不变。Common 79→63 节点、124→107 连线，总组内 519→503，精确重复组 3→0。独立重开 164/164 PASS；预览平均差 6.69e-9、超 1/255 像素 0；四材质六通道 24/24，BaseColor/Roughness/Metallic 逐位相同，Height/Normal/AO 仅浮点误差（最大 1.49e-6）。EEVEE 温渲染 0.594038→0.590290 s，属噪声，不能宣称显著性能提升。v2 已归档，曾为优化入口，后续从唯一正式版派生纹理；优先审计 Wood 采样、Rust 零接缝和 Common 子组。
 

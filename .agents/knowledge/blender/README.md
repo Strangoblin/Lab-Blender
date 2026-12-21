@@ -6,7 +6,7 @@
 | 连接与多实例 | [MCP Connection](../../agents/blender-agent/memory/blender-mcp-connection.md)、[Editor Platform](../../agents/blender-agent/platforms/blender-editor.md) |
 | 节点与 socket | [blender-node-reference](../../skills/blender-node-reference/SKILL.md) |
 | NPR shader 库 | [Style Shader](../../agents/blender-agent/memory/style-shader-node-group.md)、[文件结构](../../agents/blender-agent/memory/blend-file-structure.md) |
-| SDS 程序化纹理库 | [正式版](../../agents/blender-agent/references/pcg-textures/sds-texture-library-final.md)、[Data 入口](../../../Data/261018-PCG-Textures/README.md)；唯一正式 `.blend`，Common 63 节点/107 连线，总 503，四材质、九组，含灰砖建筑案例；v1/v2 已归档 |
+| PCG 纹理 | [建筑与树叶](../../../Data/261006-PCG/textures/README.md) · [导出树叶配色遮罩](../../../Data/261006-PCG/textures/workflow/README.md#导出树叶配色遮罩) |
 | Voronoi 几何节点 | [Dense Voronoi Fill](../../agents/blender-agent/memory/dense-voronoi-fill.md) |
 | 独立建筑 PCG 研发与扩展 | [研发入口](../../agents/blender-agent/workflows/building-pcg-development.md)、[当前工具](../../agents/blender-agent/scripts/pcg/README.md)、[模块契约](../../agents/blender-agent/references/pcg/module-contracts-v1.md) |
 | 曲线植被 PCG | [树类首轮试点](../../agents/blender-agent/references/pcg-plants/tree-pilot-v1.md)、[当前工具](../../agents/blender-agent/scripts/pcg_plants/README.md)、[植被Data入口](../../../Data/261018-PCG-Plants/README.md)；松／栎固定拓扑＋原生GN控制，保留个人Smooth Normal。前期资料见[研究计划](../../agents/blender-agent/references/pcg-plants/research-plan-20261018.md) |
