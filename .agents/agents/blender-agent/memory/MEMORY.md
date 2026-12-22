@@ -15,6 +15,7 @@
 - [Style Shader Node Group](style-shader-node-group.md)：NPR 节点接口和使用方式。
 - [Blend File Structure](blend-file-structure.md)：记录日期的场景库存。
 - [Dense Voronoi Fill](dense-voronoi-fill.md)：几何节点结构、指标和 API 陷阱。
+- [BCITY 课程取证](bcity-course-reference.md)：道路与 PCG 建筑时间点、模块资产和 Blender 节点参考。
 - [Design Decisions](design-decisions.md)：历史设计记录，保留原叙述。
 - [User Preferences](user-preferences.md)：用户流程偏好和本机环境观察。
 
