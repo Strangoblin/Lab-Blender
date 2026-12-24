@@ -1,30 +1,43 @@
-# 植被阶段交付 · 2026-12-18
+# 植被阶段交付 · 2026-12-24
 
-**[PCG-Plants-Prototype.blend](PCG-Plants-Prototype.blend)** 是当前唯一的模块化植被原型文件（**1 树干 + 1 树枝 + 1 树叶**四节点组 + **9 参数收敛面板** + `Volume Shrink` 分布体积法向内缩 + 六顶点八面体十字与弧面两类基础载体 + `Mesh to Volume` Curve-Voronoi SDF 切分 + 逐枝独立作用域 `Smooth Normal`）。使用 Blender 5.2 LTS 打开，默认进入 `00_Overview` 四树总览，可切至 `01_Mondstadt`、`02_Fontaine_Pine`、`03_Ginkgo`、`04_Chenyu_B` 查看原版对照。
+**[PCG-Plants.blend](../../PCG-Plants.blend)** 是唯一正式植被单文件，统一包含 **树木（Tree）+ 灌木（Bush）+ 植株（Flower）三大分支**（**9 场景、42 个无 Frame 递归几何节点组、0 失效连线、0 重复几何节点组、0 外部链接库、0 未打包贴图**）。使用 Blender 5.2 LTS 打开，默认进入 `00_Overview` 全植被三分支总览（四树 + 四灌木 + 两植株），可切换以下场景独立查看与编辑。
 
-## 四节点组架构与收敛接口
+## 三分支架构与收敛接口
 
-- **核心四组 + 可选独立表面补叶组**：`1. Curve to Mesh（主干）` → `2. Curve to Mesh（树枝）` → `3. Mesh to Volume（Curve-Voronoi + SDF 切分叶簇域）` → `4. Volume to Mesh（法向内缩分布域 + 逐枝独立作用域叶簇与 Smooth Normal）` + **`5. Surface to Mesh`（可选独立表面补叶节点组，专治松树尖顶等无树枝区域的圆锥表面布点，不破坏树枝结构）** + `调试 · 视图切换`。共 **23 个几何节点组、0 Frame、0 失效连线**。
-- **收敛面板（9 个调参项）**：木部仅暴露 `Radial Segments`（粗细 1:1 归手柄长度、`折线度` 归曲线编辑态属性、段数走内部自适应）；叶簇域仅暴露 `Crown Start`、`Crown End`、`Smooth Iterations`；叶簇仅暴露 `Volume Shrink`、`Density`、`Align to Normal`、`Align to Tangent`、`Smooth Normal`（实例大小固定 `1.0`，直接继承叶簇原物体编辑尺寸与缩放）。
-- **同步新版树叶纹理**：内置 `textures/output/PCG-Textures-Leaves.blend` 最新 24 个 `PCGL` 着色器节点组与 4 张 1024² 图集。
+1. **树木分支 · `PCG_Plant_Minimal`**（`01_Mondstadt`、`02_Fontaine_Pine`、`03_Ginkgo`、`04_Chenyu_B`）
+   - 核心四组 + 可选独立 `Surface to Mesh`：`1. Curve to Mesh（主干）` → `2. Curve to Mesh（树枝）` → `3. Mesh to Volume（Curve-Voronoi + SDF 切分）` → `4. Volume to Mesh（Volume Shrink 法向内缩 + 逐枝独立作用域叶簇与 Smooth Normal）` + `5. Surface to Mesh`（松树尖顶补叶）+ `调试 · 视图切换`。
+   - 仅暴露 9 个调参项，同步内置 [PCG-Textures.blend](../../PCG-Textures.blend) 最新 24 个 `PCGL` 着色器组与 4 张 1024² 图集。
+2. **灌木分支 · `PCG_Bush`**（`05_Bush_Overview`、`06_Bush_Mode_Compare`）
+   - 复用树木 `叶簇 · 实例化与逐域平滑法线`、1:1 叶簇载体契约（`Diamond3` / `Chenyu_CloudPad` / `Pine_ArchFrond`）与 `PCGL • UV Cycle` 材质（零重复贴图）。
+   - 支持直接挂在任意网格物体上（自动读取宿主 `Geometry`），亦支持 `Volume Object` 外部体积覆盖；通过 `Scatter Mode` 切换 **`Surface`（密度联动 Poisson Disk 表面均布）** 与 **`Volume`（三维抖动点阵均匀填充）**，并经 `-Volume Shrink` SDF 安全内缩与 `Debug View 0–3`（成品 / 布点 / 代理体积 / 平滑法线 RGB）校验。
+3. **植株分支 · `PCG_Flower`**（`07_Flower_Default`、`08_Flower_Variants`）
+   - 树木曲线架构的生产级变体，仅开放 **`Segments`** 1 个几何参数（茎截面圆环段数）+ `Assets` 槽位与 `Debug View 0–3`：
+     - `1. Curve to Mesh · 茎`：沿用树木 `CURVES` 规范（1:1 手柄半径 + 编辑态 `折线度` + `uvWS`），复用 `曲线 ·` 基础子组。
+     - `2–3. Curve to Prefab · 叶 / 花`：叶与花瓣全部预制件化，由 `Leaf Curves` / `Petal Curves` 沿样条平滑弯曲、等比缩放（支持无翻转 Z-Up 标架、`Tilt` 与 `Radius`）。
+     - `4. Endpoint to Prefab · 蕊`：直接将 `Prefab_Stamen` 实例化于每条茎曲线的顶梢端点并沿切向对齐（多茎花簇自动逐梢配蕊）。
 
-| 场景 / 案例 | 切分叶簇域 | 基础叶簇载体（Scale = 1.0 继承） | 成品顶点 / 面 | 完整求值耗时 | 预览 |
-| --- | --- | --- | ---: | ---: | --- |
-| `01_Mondstadt` | 14 个独立枝域 | `Diamond3` 六顶点八面体十字（6v / 12e / 3f） | 2,706 / 1,587 | 60.6 ms | [整树](../workflow/prototype/previews/01_mondstadt_compare.png) · [叶簇域](../workflow/prototype/previews/01_mondstadt_domains.png) |
-| `02_Fontaine_Pine` | 43 枝域 + 尖顶圆锥面 | `Pine_ArchFrond` 拱垂弧面（24v / 6f） | 10,616 / 3,470 | 103.3 ms | [整树](../workflow/prototype/previews/02_fontaine_pine_compare.png) · [叶簇域](../workflow/prototype/previews/02_fontaine_pine_domains.png) |
-| `03_Ginkgo` | 23 个独立枝域 | `Diamond3` 六顶点八面体十字（6v / 12e / 3f） | 4,006 / 2,449 | 90.9 ms | [整树](../workflow/prototype/previews/03_ginkgo_compare.png) · [叶簇域](../workflow/prototype/previews/03_ginkgo_domains.png) |
-| `04_Chenyu_B` | 32 个独立枝域 | `Chenyu_CloudPad` 双层弧面云垫（10v / 8f） | 6,022 / 4,930 | 116.2 ms | [整树](../workflow/prototype/previews/04_chenyu_b_compare.png) · [叶簇域](../workflow/prototype/previews/04_chenyu_b_domains.png) |
+| 场景 | 分支 | 内容摘要 | 成品顶点 / 面 | 预览 |
+| --- | --- | --- | ---: | --- |
+| `00_Overview` | 全植被总览 | 4 树 + 4 灌木 + 2 植株统一展示 | 集合实例总览 | [全植被总览](../workflow/prototype/previews/00_overview.png) |
+| `01_Mondstadt` | 树木 | 14 枝域 + `Diamond3` 六顶点八面体十字 | 2,706 / 1,587 | [整树](../workflow/prototype/previews/01_mondstadt_compare.png) · [叶簇域](../workflow/prototype/previews/01_mondstadt_domains.png) |
+| `02_Fontaine_Pine` | 树木 | 43 枝域 + 尖顶圆锥 `Surface to Mesh` + `Pine_ArchFrond` | 10,616 / 3,470 | [整树](../workflow/prototype/previews/02_fontaine_pine_compare.png) · [叶簇域](../workflow/prototype/previews/02_fontaine_pine_domains.png) |
+| `03_Ginkgo` | 树木 | 23 枝域 + `Diamond3` 六顶点八面体十字 | 4,006 / 2,449 | [整树](../workflow/prototype/previews/03_ginkgo_compare.png) · [叶簇域](../workflow/prototype/previews/03_ginkgo_domains.png) |
+| `04_Chenyu_B` | 树木 | 32 枝域 + `Chenyu_CloudPad` 双层弧面云垫 | 6,022 / 4,930 | [整树](../workflow/prototype/previews/04_chenyu_b_compare.png) · [叶簇域](../workflow/prototype/previews/04_chenyu_b_domains.png) |
+| `05_Bush_Overview` | 灌木 | 丘状（Surface）/ 拱顶绿篱（Volume）/ 云团（Surface）/ 针叶（Volume）四灌木 | 414–1,632 / 207–408 | [灌木总览](../workflow/prototype/previews/05_bush_overview.png) |
+| `06_Bush_Mode_Compare` | 灌木 | 同一凹 L 形体积并排对照 `Surface` 与 `Volume` 双模式 | 同体积双模式对照 | [双模式对照](../workflow/prototype/previews/06_bush_mode_compare.png) |
+| `07_Flower_Default` | 植株 | 标准玫瑰（曲线驱动茎/叶/花 + 顶梢蕊预制件，仅 `Segments` 参数） | 2,815 / 2,258 | [标准植株](../workflow/prototype/previews/07_flower_default.png) |
+| `08_Flower_Variants` | 植株 | 同一套预制件纯曲线三变体（玫瑰 / 开放花 / 三茎花簇） | 三形态曲线对照 | [植株三变体](../workflow/prototype/previews/08_flower_variants.png) |
 
 ## 验证与文件身份
 
-2026-12-18 使用 Blender 5.2.0 LTS（`--factory-startup --background`）独立重开并实渲 9 张 EEVEE 图（总览 + 四例整树对照与彩色叶簇域）：
+2026-12-24 使用 Blender 5.2.0 LTS（`--factory-startup --background`）独立重开合并后的 `PCG-Plants.blend` 复核并实渲：
 
-- 外部链接库数量为 `0`，未打包外部贴图数量为 `0`。
-- 详见 [最简四节点组原型说明](../workflow/prototype/README.md) 与 [体积切分方法](../knowledge/foliage-volume-methods.md)。
+- 四棵原树成品顶点数与面数与合并前逐一完全一致；42 个几何节点组无 `.001` 重复、无新增重复着色器组或贴图、`frames = 0`、`invalid_links = 0`、`libs = 0`、`unpacked_imgs = []`。
+- 可复现构建脚本位于 [build_prototype.py](../workflow/prototype/build_prototype.py)、[build_bush.py](../workflow/bush/build_bush.py)、[build_flower.py](../workflow/flower/build_flower.py) 与 [merge_plants.py](../workflow/merge_plants.py)。
 
 | 文件 | 状态 | 字节数 | SHA-256 |
 | --- | --- | ---: | --- |
-| [PCG-Plants-Prototype.blend](PCG-Plants-Prototype.blend) | 当前活动原型（2026-12-19，核心四组 + 独立 `Surface to Mesh` 圆锥补叶 + 23 组管线打组版） | 11,619,987 | `69d192f007f4d632f18d952583caf6044f71f19fd98c93acae7488c6f288a990` |
-| [PCG-Plants.blend](../../PCG-Plants.blend) | 上级历史代表文件（2026-10-29，三层四案例与手绘示例） | 11,803,415 | `649cb3573fe61c26a6cf492acab78a196a4a2f279bb9c338aca0bfafe19f3975` |
+| [PCG-Plants.blend](../../PCG-Plants.blend) | 唯一正式交付（2026-12-24 合入树木 + 灌木 + 植株三分支；9 场景、42 个无 Frame 递归几何节点组） | 11,736,638 | `0ba8bf7cc8fb2b215fa09d9a10579cf15e541613dedb397c0338d903beaf52b4` |
+| `archive/legacy/PCG-Plants-20261029.blend` | 原外层历史代表文件（2026-10-29，三层四案例与手绘示例，已移入 `archive/legacy/`） | 11,803,415 | `649cb3573fe61c26a6cf492acab78a196a4a2f279bb9c338aca0bfafe19f3975` |
 
-本目录只保留当前交付文件与本文，不累积历史备份或测试副本。
+本目录只保留本文。后续修改正式文件，复核后更新记录，不在这里累积 `.blend` 副本、临时预览或 `.blend1`。

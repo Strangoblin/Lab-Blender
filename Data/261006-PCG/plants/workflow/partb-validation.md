@@ -9,7 +9,7 @@
 使用 Blender 5.2 无插件启动做只读核查（不写回原文件）：
 
 ```powershell
-blender -b --factory-startup ./output/PCG-Plants-Prototype.blend --python-expr "import bpy; print('libs:', len(bpy.data.libraries), 'unpacked_imgs:', [i.name for i in bpy.data.images if i.filepath and not i.packed_file], 'ngs:', sorted(g.name for g in bpy.data.node_groups if g.bl_idname == 'GeometryNodeTree'))"
+blender -b --factory-startup ../PCG-Plants.blend --python-expr "import bpy; print('libs:', len(bpy.data.libraries), 'unpacked_imgs:', [i.name for i in bpy.data.images if i.filepath and not i.packed_file], 'ngs:', sorted(g.name for g in bpy.data.node_groups if g.bl_idname == 'GeometryNodeTree'))"
 ```
 
 - 确认 `libs: 0`，无悬空外部路径。
@@ -26,4 +26,4 @@ blender -b --factory-startup ./output/PCG-Plants-Prototype.blend --python-expr "
 
 - **单木/单叶隔离**：分别只看木部、只看体积散点、只看不透明载体与法线颜色，确认散点密度、载体原点和朝向符合目标物种（阔叶外扩、针叶沿枝）。
 - **双对齐权重**：分别将 `Align to Normal` 和 `Align to Tangent` 置 `0 / 1` 切换，确认两个对齐轴向生效且无翻转。
-- **载体与材质契约**：移动/缩放源载体对象，确认叶层只读取局部几何不受源场景变换影响；接入 [树叶 UV Cycle](../../textures/output/PCG-Textures-Leaves.blend) 或目标材质后，在 EEVEE 中检查遮罩边缘、平铺与 `Smooth Normal` 明暗过渡。
+- **载体与材质契约**：移动/缩放源载体对象，确认叶层只读取局部几何不受源场景变换影响；接入 [树叶 UV Cycle](../../PCG-Textures.blend)（`PCGL • UV Cycle` 场景）或目标材质后，在 EEVEE 中检查遮罩边缘、平铺与 `Smooth Normal` 明暗过渡。

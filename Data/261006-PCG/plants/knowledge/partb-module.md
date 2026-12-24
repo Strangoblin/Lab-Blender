@@ -1,8 +1,8 @@
 # PartB 树枝模块规范
 
-[打开 PCG-Plants-Prototype.blend](../output/PCG-Plants-Prototype.blend) · [交付记录](../output/README.md) · [检查与试装](../workflow/partb-validation.md)
+[打开 PCG-Plants.blend](../../PCG-Plants.blend) · [交付记录](../output/README.md) · [检查与试装](../workflow/partb-validation.md)
 
-> 历史演进说明：原手工基准 `PCG-Plants-PartB.blend` 已按用户指示退场销毁（2026-11-07 初版备份留存于 [历史归档](../archive/README.md)），其核心节点已升级并整合至当前统一原型 [PCG-Plants-Prototype.blend](../output/PCG-Plants-Prototype.blend) 的 7 个共用几何节点组中。本页保留其起源结构与演进校准记录。
+> 历史演进说明：原手工基准 `PCG-Plants-PartB.blend` 已按用户指示退场销毁（2026-11-07 初版备份留存于 [历史归档](../archive/README.md)），其核心节点已升级并整合至当前外层正式文件 [PCG-Plants.blend](../../PCG-Plants.blend) 的共用几何节点组中。本页保留其起源结构与演进校准记录。
 
 `PCG-Plants-PartB.blend`（2026-12-17）是用户手工封装的模块化树枝基准件，在 Blender 5.2.0 LTS 读回无外部库与外部资源路径。它用两个清晰的顶层功能组把**曲线成木**与**体积成叶**解耦，后续树干与树叶层均以此接口为基石扩展。
 

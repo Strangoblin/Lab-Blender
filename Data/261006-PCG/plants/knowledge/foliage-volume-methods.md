@@ -95,7 +95,7 @@
 
 ## 5. 与纹理分部树叶材质的衔接
 
-纹理分部已于 2026-12-15 交付独立的 [PCG-Textures-Leaves.blend](../../textures/output/PCG-Textures-Leaves.blend)（Blender 5.2 `Shader UV Cycle`，内置四个家族：枫丹松、蒙德、银杏、沉玉）。
+纹理分部已于 2026-12-24 将独立树叶材质合并入外层 [PCG-Textures.blend](../../PCG-Textures.blend)（`PCGL • UV Cycle` 场景，Blender 5.2 `Shader UV Cycle`，内置四个家族：枫丹松、蒙德、银杏、沉玉）。
 
 - **直接复用方式**：将 `Quad` / `Cross 2` 等带标准 `0–1` UV 的载体接入 `Volume to Mesh.Instance`，赋予 `UV Cycle` 树叶材质即可在材质内实时调节 `Leaf Count`、`Leaf Size`、`Seed` 与 `Shade / Light` 配色，无需反复烘焙或重做图集。
 - **渲染与通道注意**：

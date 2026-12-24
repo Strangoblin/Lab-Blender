@@ -1,7 +1,7 @@
 """Build the converged minimal 4-node-group PCG plant prototype (Blender 5.2 LTS).
 
 Output:
-  Data/261006-PCG/plants/output/PCG-Plants-Prototype.blend
+  Data/261006-PCG/PCG-Plants.blend
 
 Converged Design (Zero Redundant Control / Manual-Procedural Boundary):
 1. Four species carriers (baked to real physical size so Instance Scale = 1.0 inherits object size):
@@ -33,9 +33,9 @@ import mathutils
 
 
 ROOT = r"C:\Programs\Blender\Blender Project\Lab-B\Data\261006-PCG"
-PLANTS_BLEND = os.path.join(ROOT, "PCG-Plants.blend")
-LEAVES_TEX_BLEND = os.path.join(ROOT, "textures", "output", "PCG-Textures-Leaves.blend")
-OUT_BLEND = os.path.join(ROOT, "plants", "output", "PCG-Plants-Prototype.blend")
+PLANTS_BLEND = os.path.join(ROOT, "plants", "archive", "legacy", "PCG-Plants-20261029.blend")
+LEAVES_TEX_BLEND = os.path.join(ROOT, "PCG-Textures.blend")
+OUT_BLEND = os.path.join(ROOT, "PCG-Plants.blend")
 CURVED_JSON = r"C:\Users\29121\.gemini\antigravity\brain\3c400627-87bc-47db-a43e-5ecff114dc9b\scratch\four_cases_curved.json"
 
 

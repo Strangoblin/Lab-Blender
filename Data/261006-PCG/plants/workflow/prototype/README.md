@@ -1,6 +1,6 @@
 # 最简四节点组原型（参数收敛 + Curve-Voronoi SDF 切分）
 
-**[打开 PCG-Plants-Prototype.blend](../../output/PCG-Plants-Prototype.blend)** · [构建脚本](build_prototype.py) · [四树总览](previews/00_overview.png)
+**[打开 PCG-Plants.blend](../../../PCG-Plants.blend)** · [构建脚本](build_prototype.py) · [四树总览](previews/00_overview.png)
 
 | 案例 | 整树实渲对照 | 切分叶簇域（Debug 2） | 叶簇载体（1:1 继承物体尺寸） | 独立叶簇域数 / 耗时 | 成品顶点 / 面 |
 | --- | --- | --- | --- | --- | ---: |
